@@ -1,0 +1,33 @@
+name: JLC-AutoECO CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  acceptance-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run CLI doctor & audit smoke checks
+        run: |
+          python -m jlc_eco doctor --json
+          python -m jlc_eco audit examples/case2_stm32_smt_cost_dfm --json
+
+      - name: Run acceptance test suite
+        env:
+          CI: "true"
+        run: python tests/test_acceptance_suite.py

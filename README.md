@@ -12,7 +12,7 @@
 
 1. **热耗散与耐压裕量盲区**：例如供电从 `5V` 升级至 `12V` 工业输入后，原 `AMS1117-3.3` 线性稳压器结温 $T_J$ 超限过热；原 `10V` 额定耐压 MLCC 电容在 `12V` 电源轨上击穿风险。
 2. **协议与总线完整性疏漏**：USB Type-C 母座 `CC1/CC2` 漏接独立 `5.1kΩ` 下拉电阻导致 C-to-C 线不供电；I2C 开漏总线漏接上拉电阻；MCU 复位脚悬空。
-3. **嘉立创 SMT 扩展库换料费隐患**：常规 `0603/0805` 阻容若误选扩展库（Extended Part），每个料号需收 `¥20` 换料费；替换为同封装同精度免费**基础库（Basic Part）**可直接省去不必要费用。
+3. **嘉立创 SMT 扩展库换料费隐患**：常规 `0603/0805` 阻容若误选扩展库（Extended Part），每个料号需收 `¥20` 换料费；替换为同封装同精度免费 **基础库（Basic Part）** 可直接省去不必要费用。
 4. **AI 改图破坏机械约束与产生幻觉**：大模型直接改工程时容易移动外壳已锁定的接插件、侵入射频禁布区、产生电源对地短路或虚构不存在的引脚编号。
 
 **`JLC-CircuitGuard & AutoECO`** 通过「**原生 `.eprj3` 双向日志流引擎 + 10 大类物理/DFM/SMT 审查引擎 + 闭环大模型 ECO 规划器 + 6 道事务级硬件安全护栏**」，实现从“读懂工程拓扑”到“安全改版并回写可验证 `.eprj3` 工程”的端到端闭环。
@@ -35,7 +35,7 @@ flowchart LR
 ### 关键架构细节（全部经本机 `lceda-pro v4.1.128` 实测验证）
 - **原生 `.eprj3` 日志流与并查集拓扑反推**（`jlc_eco/native_format.py`、`jlc_eco/eprj3_engine.py`）：
   - 使用流式 `json.JSONDecoder.raw_decode` 解析与生成 `shell||p1|p2|...|` 记录流及工程级递增 `ticket`，完整输出 `SYMBOL`、`FOOTPRINT`、`DEVICE`、`SCH_PAGE` 与 `PCB` 文档（`sch/Main/Sheet1.esch2`、`sch/Main/Main.ecfg`、`pcb/PCB1/PCB1.epcb2`）。
-  - 读取端不依赖私有标注，而是对原生引脚基点坐标、导线端点、网络标签与电源/地符号锚点执行**并查集（Union-Find）**反推网表连通性；原生格式无法承载的审计元数据（电源轨电流、铜厚、期望载流、禁布区语义名等）持久化于同级 `jlc_eco_semantics.json` 侧车文件（外部无侧车工程自动降级为原生推导）。
+  - 读取端不依赖私有标注，而是对原生引脚基点坐标、导线端点、网络标签与电源/地符号锚点执行 **并查集（Union-Find）** 反推网表连通性；原生格式无法承载的审计元数据（电源轨电流、铜厚、期望载流、禁布区语义名等）持久化于同级 `jlc_eco_semantics.json` 侧车文件（外部无侧车工程自动降级为原生推导）。
   - 每次写入均受官方 **`lceda-pro format validate --file`** 校验门禁保护（`test_08_official_format_validate_gate` 实测全部 4 个案例的 12 份设计文件均为 **`0 errors, 0 warnings`**）。
 - **嘉立创EDA CLI 桥接边界说明**（`jlc_eco/cli_bridge.py`）：
   - 已在本地 `lceda-pro v4.1.128` 实测通过：`doctor`、`session list`、`open --path`、`doc api`、`format validate --file`，以及对活动窗口会话执行只读 `invoke`（调用 `eda.dmt_Project.getCurrentProjectInfo()` 实测耗时 `19ms` 返回真实工程树）与 `eda.sys_Message.showToastMessage()`。
