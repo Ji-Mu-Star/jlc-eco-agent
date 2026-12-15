@@ -1,0 +1,136 @@
+{
+  "format": "jlc-eco-semantics/1",
+  "project_name": "STM32G070_Control_Board",
+  "description": "案例2：STM32G070工业控制板（含8种扩展库阻容多收¥160换料费、去耦电容距MCU达28.6mm、丝印压焊盘）",
+  "board": {
+    "width_mm": 65.0,
+    "height_mm": 45.0,
+    "origin_x_mm": 0.0,
+    "origin_y_mm": 0.0,
+    "copper_oz": 1.0,
+    "layers": 2,
+    "keepouts": []
+  },
+  "power_rails": [
+    {
+      "net": "+3V3",
+      "voltage_v": 3.3,
+      "max_current_ma": 250.0,
+      "source": "J_PWR1"
+    }
+  ],
+  "components": {
+    "J_PWR1": {
+      "category": "CONNECTOR",
+      "attributes": {
+        "smt_library_type": "basic"
+      }
+    },
+    "U1": {
+      "category": "MCU",
+      "attributes": {
+        "typ_current_ma": 45.0,
+        "smt_library_type": "basic"
+      }
+    },
+    "R1": {
+      "category": "R",
+      "attributes": {
+        "smt_library_type": "extended"
+      }
+    },
+    "R2": {
+      "category": "R",
+      "attributes": {
+        "smt_library_type": "extended"
+      }
+    },
+    "R3": {
+      "category": "R",
+      "attributes": {
+        "smt_library_type": "extended"
+      }
+    },
+    "R4": {
+      "category": "R",
+      "attributes": {
+        "smt_library_type": "extended"
+      }
+    },
+    "R5": {
+      "category": "R",
+      "attributes": {
+        "smt_library_type": "extended"
+      }
+    },
+    "C_DEC_MCU": {
+      "category": "C",
+      "attributes": {
+        "smt_library_type": "extended",
+        "rated_voltage_v": 25.0
+      }
+    },
+    "C2": {
+      "category": "C",
+      "attributes": {
+        "smt_library_type": "extended",
+        "rated_voltage_v": 25.0
+      }
+    },
+    "C_BULK1": {
+      "category": "C",
+      "attributes": {
+        "smt_library_type": "extended",
+        "rated_voltage_v": 25.0
+      }
+    }
+  },
+  "footprints": {
+    "J_PWR1": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "U1": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "R1": {
+      "silkscreen_pad_overlap": true,
+      "layer": "TOP"
+    },
+    "R2": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "R3": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "R4": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "R5": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "C_DEC_MCU": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "C2": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "C_BULK1": {
+      "silkscreen_pad_overlap": true,
+      "layer": "TOP"
+    }
+  },
+  "tracks": [
+    {
+      "id": "trk_3v3_bus",
+      "expected_current_ma": 250.0
+    }
+  ]
+}

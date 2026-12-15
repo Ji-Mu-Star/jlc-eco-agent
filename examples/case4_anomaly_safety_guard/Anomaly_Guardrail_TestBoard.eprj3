@@ -1,42 +1,82 @@
 {
   "docType": "PROJECT",
   "formatVersion": "3.0",
-  "editorVersion": "4.1.118",
+  "editorVersion": "4.1.128.eafc08c8",
   "projectName": "Anomaly_Guardrail_TestBoard",
   "description": "案例4：异常与冲突约束安全护栏验收工程（含锁定接口J_USB1、天线禁布区与注入损坏记录行容错测试）",
-  "ticketCounter": 15,
+  "ticketCounter": 551,
   "schematics": [
     "sch/Main/Sheet1.esch2"
   ],
   "configs": [
     "sch/Main/Main.ecfg"
   ],
-  "pcbs": [
-    "pcb/Board1.epcb2"
-  ],
-  "powerRails": [
-    {
-      "net": "+3V3",
-      "voltage_v": 3.3,
-      "max_current_ma": 200.0,
-      "source": "EXTERNAL"
-    }
-  ],
-  "boardOutline": {
-    "width_mm": 45.0,
-    "height_mm": 32.0,
-    "origin_x_mm": 0.0,
-    "origin_y_mm": 0.0,
-    "copper_oz": 1.0,
-    "layers": 2,
-    "keepouts": [
-      {
-        "name": "RF_ANT_KEEPOUT",
-        "x_min_mm": 35.0,
-        "y_min_mm": 8.0,
-        "x_max_mm": 44.5,
-        "y_max_mm": 24.0
+  "pcbs": [],
+  "config": {
+    "defaultSheet": "",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": false,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "MULTIPLE",
+          "relevanceBelongSchPage": "NONE",
+          "relevanceLocation": "NONE",
+          "multipartCrossLayer": true
+        }
       }
-    ]
+    }
+  },
+  "default_sheet": "",
+  "profile": {
+    "boards": {
+      "b0a4d00000000001": {
+        "uuid": "b0a4d00000000001",
+        "title": "Main",
+        "zIndex": 2
+      }
+    },
+    "schematics": {
+      "5c10000000000001": {
+        "uuid": "5c10000000000001",
+        "name": "Main",
+        "board": "b0a4d00000000001",
+        "source": "",
+        "version": "1797342719819",
+        "updateTime": 1797342719819
+      }
+    },
+    "sheets": {
+      "5c10000000000002": {
+        "uuid": "5c10000000000002",
+        "title": "Sheet1",
+        "schematic_uuid": "5c10000000000001",
+        "zIndex": null,
+        "source": "",
+        "version": "1797342719819",
+        "updateTime": 1797342719819
+      }
+    },
+    "pcbs": {
+      "cd143f0f763f4fb7": {
+        "uuid": "cd143f0f763f4fb7",
+        "title": "PCB1",
+        "board": "b0a4d00000000001",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797342719819",
+        "updateTime": 1797342719819
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
   }
 }

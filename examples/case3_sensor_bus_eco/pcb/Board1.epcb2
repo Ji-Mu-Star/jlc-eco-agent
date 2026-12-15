@@ -1,6 +1,0 @@
-{"type":"DOCHEAD","ticket":8}||{"docType":"PCB","uuid":"e980b6f34049aac4","title":"Board1"}|
-{"type":"BOARD_OUTLINE","id":"brd_outline","ticket":8}||{"width_mm":55.0,"height_mm":40.0,"origin_x_mm":0.0,"origin_y_mm":0.0,"copper_oz":1.0,"layers":2}|
-{"type":"FOOTPRINT","id":"fp_j1","ticket":9}||{"id":"fp_j1","designator":"J1","footprint":"JST-SH-4P-SMD","x_mm":6.0,"y_mm":20.0,"rotation":0.0,"layer":"TOP","locked":true,"silkscreen_pad_overlap":false,"pads":[]}|
-{"type":"FOOTPRINT","id":"fp_u1","ticket":10}||{"id":"fp_u1","designator":"U1","footprint":"QFN-56","x_mm":25.0,"y_mm":20.0,"rotation":0.0,"layer":"TOP","locked":true,"silkscreen_pad_overlap":false,"pads":[]}|
-{"type":"FOOTPRINT","id":"fp_c1","ticket":11}||{"id":"fp_c1","designator":"C1","footprint":"C0603","x_mm":22.5,"y_mm":20.0,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
-{"type":"TRACK","id":"trk_3v3","ticket":12}||{"id":"trk_3v3","net":"+3V3","width_mm":0.35,"layer":"TOP","points":[[6.0,20.0],[25.0,20.0]],"expected_current_ma":200.0}|

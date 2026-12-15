@@ -1,34 +1,82 @@
 {
   "docType": "PROJECT",
   "formatVersion": "3.0",
-  "editorVersion": "4.1.118",
+  "editorVersion": "4.1.128.eafc08c8",
   "projectName": "RP2040_Sensor_Hub",
   "description": "案例3：RP2040数据采集板（待新增I2C温湿度传感器AHT20、补齐I2C上拉与RUN复位上拉、保留锁定接插件J1）",
-  "ticketCounter": 12,
+  "ticketCounter": 473,
   "schematics": [
     "sch/Main/Sheet1.esch2"
   ],
   "configs": [
     "sch/Main/Main.ecfg"
   ],
-  "pcbs": [
-    "pcb/Board1.epcb2"
-  ],
-  "powerRails": [
-    {
-      "net": "+3V3",
-      "voltage_v": 3.3,
-      "max_current_ma": 200.0,
-      "source": "J1"
+  "pcbs": [],
+  "config": {
+    "defaultSheet": "",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": false,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "MULTIPLE",
+          "relevanceBelongSchPage": "NONE",
+          "relevanceLocation": "NONE",
+          "multipartCrossLayer": true
+        }
+      }
     }
-  ],
-  "boardOutline": {
-    "width_mm": 55.0,
-    "height_mm": 40.0,
-    "origin_x_mm": 0.0,
-    "origin_y_mm": 0.0,
-    "copper_oz": 1.0,
-    "layers": 2,
-    "keepouts": []
+  },
+  "default_sheet": "",
+  "profile": {
+    "boards": {
+      "b0a4d00000000001": {
+        "uuid": "b0a4d00000000001",
+        "title": "Main",
+        "zIndex": 2
+      }
+    },
+    "schematics": {
+      "5c10000000000001": {
+        "uuid": "5c10000000000001",
+        "name": "Main",
+        "board": "b0a4d00000000001",
+        "source": "",
+        "version": "1797342717719",
+        "updateTime": 1797342717719
+      }
+    },
+    "sheets": {
+      "5c10000000000002": {
+        "uuid": "5c10000000000002",
+        "title": "Sheet1",
+        "schematic_uuid": "5c10000000000001",
+        "zIndex": null,
+        "source": "",
+        "version": "1797342717719",
+        "updateTime": 1797342717719
+      }
+    },
+    "pcbs": {
+      "864ec93ae112416c": {
+        "uuid": "864ec93ae112416c",
+        "title": "PCB1",
+        "board": "b0a4d00000000001",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797342717719",
+        "updateTime": 1797342717719
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
   }
 }

@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import List
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -134,11 +135,21 @@ class JlcEcoAcceptanceTestSuite(unittest.TestCase):
         """[验收项 T5 / 测试案例4] 异常场景：损坏记录行容错 + 锁定越权/越界/禁布区/短路/幻觉引脚拦截与事务回滚"""
         src_dir = self.examples_dir / "case4_anomaly_safety_guard"
 
-        # 5A: Strict mode catches malformed .esch2 record; tolerant mode isolates it into parse_warnings
-        with self.assertRaises(Eprj3FormatError):
-            load_eprj3_project(src_dir, strict=True)
+        # 5A: shipped example is clean; corrupt-line tolerance is exercised on a temp copy
+        clean = load_eprj3_project(src_dir, strict=True)
+        self.assertEqual(len(clean.parse_warnings), 0)
 
-        proj = load_eprj3_project(src_dir, strict=False)
+        corrupt_dir = self.tmp_dir / "case4_corrupt"
+        shutil.copytree(src_dir, corrupt_dir)
+        corrupt_sch = corrupt_dir / "sch" / "Main" / "Sheet1.esch2"
+        corrupt_sch.write_text(
+            corrupt_sch.read_text(encoding="utf-8") + "\nthis is not a valid record {{{|\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(Eprj3FormatError):
+            load_eprj3_project(corrupt_dir, strict=True)
+
+        proj = load_eprj3_project(corrupt_dir, strict=False)
         self.assertGreaterEqual(len(proj.parse_warnings), 1)
 
         # 5B: Adversarial natural-language command triggers LOCKED_VIOLATION + POWER_GND_SHORT & full rollback
@@ -208,6 +219,33 @@ class JlcEcoAcceptanceTestSuite(unittest.TestCase):
         self.assertEqual(rc_bench, 0)
         bench_data = json.loads(bench_out.read_text(encoding="utf-8"))
         self.assertTrue(bench_data["results"][0]["passed_all"])
+
+    def test_08_official_format_validate_gate(self) -> None:
+        """[验收项 T8] 官方 lceda-pro format validate 强制校验：4 个示例工程全部设计文件必须 0 错误"""
+        bridge = LcedaCliBridge(timeout_sec=60)
+        bin_path, _edition, _ver = bridge.detect_binary()
+        self.assertIsNotNone(
+            bin_path, "lceda-pro/easyeda-pro CLI not found — official format validate cannot run")
+
+        design_files: List[Path] = []
+        for case_dir in sorted(self.examples_dir.iterdir()):
+            if not case_dir.is_dir():
+                continue
+            design_files.extend(
+                p for p in sorted(case_dir.rglob("*"))
+                if p.suffix in (".esch2", ".epcb2", ".ecfg")
+            )
+        self.assertGreaterEqual(len(design_files), 12)  # 4 cases × 3 design files
+
+        failures = []
+        for path in design_files:
+            ok, summary = bridge.validate_format(path)
+            if not ok:
+                failures.append((path, summary))
+        self.assertEqual(
+            failures, [],
+            f"official format validate reported errors:\n" +
+            "\n".join(f"  {p}: {s}" for p, s in failures))
 
 
 if __name__ == "__main__":

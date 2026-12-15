@@ -1,17 +1,5 @@
-{
-  "docType": "SCH_CONFIG",
-  "ercStrict": true,
-  "netClasses": {
-    "POWER": [
-      "VIN",
-      "+3V3",
-      "GND"
-    ],
-    "I2C": [
-      "I2C_SDA",
-      "I2C_SCL",
-      "SDA",
-      "SCL"
-    ]
-  }
-}
+{"type":"DOCHEAD","ticket":761}||{"docType":"SCH","uuid":"5c10000000000001","client":"a010a154a010a154"}|
+{"type":"META","ticket":762,"id":"META"}||{"board":"b0a4d00000000001","title":"Main","source":"","zIndex":null}|
+{"type":"DOCHEAD","ticket":763}||{"docType":"CONFIG","uuid":"CONFIG","client":"a010a154a010a154"}|
+{"type":"META","ticket":764,"id":"META"}||{"defaultSheet":""}|
+{"type":"UNIVERSAL","ticket":765,"id":"UNIVERSAL"}||{"allowLibRename":true,"defaultNetName":false,"wireMultipleNet":true,"netFlagCrossLayerConnection":true,"netLabelCrossPageConnection":true,"busGenerateNetClass":true,"relevanceDisplayRow":"MULTIPLE","relevanceBelongSchPage":"NONE","relevanceLocation":"NONE","multipartCrossLayer":true}

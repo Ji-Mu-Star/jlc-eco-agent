@@ -1,34 +1,82 @@
 {
   "docType": "PROJECT",
   "formatVersion": "3.0",
-  "editorVersion": "4.1.118",
+  "editorVersion": "4.1.128.eafc08c8",
   "projectName": "STM32G070_Control_Board",
   "description": "案例2：STM32G070工业控制板（含8种扩展库阻容多收¥160换料费、去耦电容距MCU达28.6mm、丝印压焊盘）",
-  "ticketCounter": 31,
+  "ticketCounter": 917,
   "schematics": [
     "sch/Main/Sheet1.esch2"
   ],
   "configs": [
     "sch/Main/Main.ecfg"
   ],
-  "pcbs": [
-    "pcb/Board1.epcb2"
-  ],
-  "powerRails": [
-    {
-      "net": "+3V3",
-      "voltage_v": 3.3,
-      "max_current_ma": 250.0,
-      "source": "J_PWR1"
+  "pcbs": [],
+  "config": {
+    "defaultSheet": "",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": false,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "MULTIPLE",
+          "relevanceBelongSchPage": "NONE",
+          "relevanceLocation": "NONE",
+          "multipartCrossLayer": true
+        }
+      }
     }
-  ],
-  "boardOutline": {
-    "width_mm": 65.0,
-    "height_mm": 45.0,
-    "origin_x_mm": 0.0,
-    "origin_y_mm": 0.0,
-    "copper_oz": 1.0,
-    "layers": 2,
-    "keepouts": []
+  },
+  "default_sheet": "",
+  "profile": {
+    "boards": {
+      "b0a4d00000000001": {
+        "uuid": "b0a4d00000000001",
+        "title": "Main",
+        "zIndex": 2
+      }
+    },
+    "schematics": {
+      "5c10000000000001": {
+        "uuid": "5c10000000000001",
+        "name": "Main",
+        "board": "b0a4d00000000001",
+        "source": "",
+        "version": "1797342715589",
+        "updateTime": 1797342715589
+      }
+    },
+    "sheets": {
+      "5c10000000000002": {
+        "uuid": "5c10000000000002",
+        "title": "Sheet1",
+        "schematic_uuid": "5c10000000000001",
+        "zIndex": null,
+        "source": "",
+        "version": "1797342715589",
+        "updateTime": 1797342715589
+      }
+    },
+    "pcbs": {
+      "762477f2f04b4f64": {
+        "uuid": "762477f2f04b4f64",
+        "title": "PCB1",
+        "board": "b0a4d00000000001",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797342715589",
+        "updateTime": 1797342715589
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
   }
 }

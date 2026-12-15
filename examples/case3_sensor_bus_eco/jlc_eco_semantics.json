@@ -1,0 +1,64 @@
+{
+  "format": "jlc-eco-semantics/1",
+  "project_name": "RP2040_Sensor_Hub",
+  "description": "案例3：RP2040数据采集板（待新增I2C温湿度传感器AHT20、补齐I2C上拉与RUN复位上拉、保留锁定接插件J1）",
+  "board": {
+    "width_mm": 55.0,
+    "height_mm": 40.0,
+    "origin_x_mm": 0.0,
+    "origin_y_mm": 0.0,
+    "copper_oz": 1.0,
+    "layers": 2,
+    "keepouts": []
+  },
+  "power_rails": [
+    {
+      "net": "+3V3",
+      "voltage_v": 3.3,
+      "max_current_ma": 200.0,
+      "source": "J1"
+    }
+  ],
+  "components": {
+    "J1": {
+      "category": "CONNECTOR",
+      "attributes": {
+        "smt_library_type": "basic"
+      }
+    },
+    "U1": {
+      "category": "MCU",
+      "attributes": {
+        "typ_current_ma": 60.0,
+        "smt_library_type": "basic"
+      }
+    },
+    "C1": {
+      "category": "C",
+      "attributes": {
+        "rated_voltage_v": 50.0,
+        "smt_library_type": "basic"
+      }
+    }
+  },
+  "footprints": {
+    "J1": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "U1": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    },
+    "C1": {
+      "silkscreen_pad_overlap": false,
+      "layer": "TOP"
+    }
+  },
+  "tracks": [
+    {
+      "id": "trk_3v3",
+      "expected_current_ma": 200.0
+    }
+  ]
+}
