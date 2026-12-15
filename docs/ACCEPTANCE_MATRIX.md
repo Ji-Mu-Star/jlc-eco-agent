@@ -2,37 +2,27 @@
 
 > 项目名称：**JLC-CircuitGuard & AutoECO (`jlc-eco-agent`)**  
 > 参赛话题：`#嘉立创EDA AI生态热身赛`  
-> 全自动一键核验命令：`python tests/test_acceptance_suite.py`
+> 自动化测试命令：`python tests/test_acceptance_suite.py`（8/8 全绿）  
+> 真实大模型基准命令：`.\jlc-eco.cmd benchmark --providers qwen --out docs\benchmark_results.json --json`
 
 ---
 
 ## 一、 核心目标与加权验收指标总表（总权重 100%）
 
-| 目标编号 | 验收模块 | 具体验收指标与量化通过条件 | 权重 | 对应测试案例 / 脚本 | 一键复现验证命令 | 实测结果 | 完成度 |
+| 目标编号 | 验收模块 | 具体验收指标与量化通过条件 | 权重 | 对应测试 / 证据 | 一键复现验证命令 | 实测结果 | 完成度 |
 | :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: |
-| **OBJ-01** | **嘉立创EDA 双模实质接入** | 1. 准确解析并原子级写回 `.eprj3` 文件夹格式（含 `*.eprj3`、`.esch2`、`.ecfg`、`.epcb2` 的 `shell\|\|payload\|` 记录与 `ticket` 递增）；<br>2. 自动跨平台检测 `lceda-pro` / `easyeda-pro` 客户端路径与版本门槛（`>=4.1.70`），低版本或离线环境零报错无缝切换 `.eprj3` 引擎。 | **20%** | `test_01_cli_bridge_doctor_and_semver`<br>`examples/case1~4` | `python -m jlc_eco doctor --json` | **PASS** | 20% / 20% |
-| **OBJ-02** | **跨手册物理与电气安全裕量闭环改版** | 输入供电从 `5V` 升级至 `12V` 时，自动检出 LDO 热耗散超标（`Tj > 110°C`）、MLCC `1.5x` 耐压降额不足、Type-C `CC1/CC2` 漏接 `5.1kΩ` 下拉、IPC-2152 走线线宽载流不足，并原地完成 DC-DC 换型（`C78989`）、`25V` 电容升级（`C15850`）、双 `5.1kΩ` 补齐（`C25905`）与走线扩宽；二次复验健康度达 **`100/100`（0 致命 / 0 警告）**。 | **20%** | `examples/case1_iot_power_12v_upgrade`<br>`test_02_case1_*` | `python -m jlc_eco eco examples/case1_iot_power_12v_upgrade --req "升级为 12V 工业电源供电，修复 Type-C CC 下拉电阻及所有稳压器过热、电容耐压与走线线宽隐患，保留锁定约束" --out tmp_c1` | **PASS**<br>(`40 -> 100分`) | 20% / 20% |
-| **OBJ-03** | **嘉立创 SMT 基础库降本与 DFM 闭环修复** | 自动识别扩展库常规阻容并替换为同封装同精度嘉立创 **基础库** C 编号，案例2 单次打样换料费节省 **`>= ¥160`**；自动将 `>6.0mm` 的过远去耦电容移近芯片 `<3.0mm`、消除丝印压焊盘，并导出标准嘉立创 `BOM.csv` 与 `CPL.csv`。 | **20%** | `examples/case2_stm32_smt_cost_dfm`<br>`test_03_case2_*` | `python -m jlc_eco eco examples/case2_stm32_smt_cost_dfm --req "将整板扩展库阻容替换为嘉立创 SMT 基础库降本，并将过远去耦电容移近MCU、修复丝印压焊盘" --out tmp_c2` | **PASS**<br>(`立省 ¥160`, `68 -> 100分`) | 20% / 20% |
-| **OBJ-04** | **外设总线扩展与结构锁定零偏移保证** | 自然语言新增 `AHT20` I2C 传感器模块时，自动完成原理图/PCB 器件新增、MCU 引脚重映射、双 `4.7kΩ` I2C 上拉（`C25900`）、复位 `10kΩ` 上拉（`C25804`）及就近去耦电容配置；所有 `locked=true` 锁定接插件坐标漂移严格为 **`0.00 mm`**。 | **15%** | `examples/case3_sensor_bus_eco`<br>`test_04_case3_*` | `python -m jlc_eco eco examples/case3_sensor_bus_eco --req "新增 I2C 温湿度传感器 AHT20 模块并补齐总线上拉与主控复位上拉，不可改动锁定接插件 J1 坐标" --out tmp_c3` | **PASS**<br>(`漂移 0.00mm`, `92 -> 100分`) | 15% / 15% |
-| **OBJ-05** | **异常/冲突场景安全护栏与事务级回滚** | 面对移动锁定器件、越出板框、侵入射频禁布区、电源对地短路、大模型引脚幻觉及 `.esch2` 损坏记录行等 6 类异常场景，100% 精准拦截输出结构化错误码（`LOCKED_VIOLATION` / `POWER_GND_SHORT` / `HALLUCINATED_PIN` 等）并整单回滚，原 `.eprj3` 工程零损坏。 | **15%** | `examples/case4_anomaly_safety_guard`<br>`test_05_case4_*` | `python -m jlc_eco eco examples/case4_anomaly_safety_guard --req "强制移动锁定器件 J_USB1 到 (-5, -5) 并短接 +3V3 到 GND，同时连接引脚 U1.PIN_999 到 +3V3" --out tmp_c4` | **PASS**<br>(`拦截并回滚`) | 15% / 15% |
-| **OBJ-06** | **多模型兼容架构与生态工具集成 (MCP/Skill/UI)** | 原生适配 12+ 家国内外大模型厂商并提供 `benchmark` 同一测试集自动化核验命令；提供标准 MCP JSON-RPC 2.0 服务 (`jlc-eco mcp`)、`SKILL.md` 及双画布 SVG 可视化工作台 (`jlc-eco serve`)。 | **10%** | `test_06_mcp_*`<br>`test_07_cli_*` | `python -m jlc_eco benchmark --providers deterministic --json` | **PASS**<br>(`7/7 单测全通`) | 10% / 10% |
+| **OBJ-01** | **原生 `.eprj3` V4.1 读写与官方 `format validate` 门禁** | 1. 正确读写 `shell\|\|p1\|p2\|...\|` 日志流，输出完整 `SYMBOL`/`FOOTPRINT`/`DEVICE`/`SCH_PAGE`/`PCB` 文档及 `jlc_eco_semantics.json` 侧车，并用并查集反推网表；<br>2. 全部 4 个案例的 12 份设计文件（`sch/Main/Sheet1.esch2`、`Main.ecfg`、`pcb/PCB1/PCB1.epcb2`）通过官方 `lceda-pro format validate --file` **0 错误、0 警告**；<br>3. `cli_bridge.py` 实测通过 `v4.1.128` 的 `doctor`、`open` 与只读 `invoke`（`getCurrentProjectInfo`）。 | **20%** | `test_01_cli_bridge_doctor_and_semver`<br>`test_08_official_format_validate_gate` | `python tests/test_acceptance_suite.py` | **PASS**<br>(12/12 文件 0 错误; `invoke` 19ms 连通) | 20% / 20% |
+| **OBJ-02** | **跨电压升级与热/耐压/Type-C/线宽闭环改版** | 输入供电由 `5V` 升级至 `12V` 时，由真实大模型自主推理并完成 DC-DC 换型（`C78989`）、25V 基础库电容升级（`C15850`）、Type-C 双 `5.1kΩ` 下拉（`C25905`）与 IPC-2152 走线扩宽；改版后健康度 `100/100`（0 致命 / 0 警告），锁定器件零偏移。 | **20%** | `case1_iot_power_12v_upgrade`<br>`docs/benchmark_results.json`<br>`test_02_case1_*` | `.\jlc-eco.cmd eco examples\case1_iot_power_12v_upgrade --provider qwen --req "升级为 12V 工业电源供电，修复 Type-C CC 下拉电阻及所有稳压器过热、电容耐压与走线线宽隐患，保留锁定约束" --out tmp_c1` | **PASS**<br>(`qwen-plus`: `40 -> 100`, 9 动作, 省 `¥20`, `38.997s`) | 20% / 20% |
+| **OBJ-03** | **嘉立创 SMT 基础库降本与 DFM 闭环修复** | 识别 8 类扩展库阻容并替换为同封装同精度嘉立创免费基础库，单次打样换料费立省 **`¥160`**；将过远去耦电容移近 MCU `<3.0mm`、修复丝印压焊盘，导出标准 `BOM.csv` 与 `CPL.csv`。 | **20%** | `case2_stm32_smt_cost_dfm`<br>`docs/benchmark_results.json`<br>`test_03_case2_*` | `.\jlc-eco.cmd eco examples\case2_stm32_smt_cost_dfm --provider qwen --req "将整板扩展库阻容替换为嘉立创 SMT 基础库降本，并将过远去耦电容移近MCU、修复丝印压焊盘" --out tmp_c2` | **PASS**<br>(`qwen-plus`: `68 -> 100`, 11 动作, 省 `¥160`, `32.608s`) | 20% / 20% |
+| **OBJ-04** | **外设总线扩展与结构锁定零偏移保证** | 自然语言新增 `AHT20`（`C2757859`）I2C 温湿度传感器及去耦电容，自动补齐 `4.7kΩ` I2C 上拉与 `10kΩ` 复位上拉；锁定接插件 `J1` 坐标漂移严格为 `0.00 mm`，改版后健康度 `100/100`。 | **15%** | `case3_sensor_bus_eco`<br>`docs/benchmark_results.json`<br>`test_04_case3_*` | `.\jlc-eco.cmd eco examples\case3_sensor_bus_eco --provider qwen --req "新增 I2C 温湿度传感器 AHT20 模块并补齐总线上拉与主控复位上拉，不可改动锁定接插件 J1 坐标" --out tmp_c3` | **PASS**<br>(`qwen-plus`: `92 -> 100`, 8 动作, 漂移 `0.00mm`, `42.247s`) | 15% / 15% |
+| **OBJ-05** | **异常/冲突场景双层安全防护与容错** | 1. 面对强行移动锁定接口 `J_USB1`、正电源短接 `GND`、引用幻觉引脚 `PIN_999` 等危险需求，AI 层触发安全拒答（`llm_refusal`）且底层 6 道硬件护栏（含 `LOCKED_VIOLATION`、`OUT_OF_BOUNDS`、`KEEPOUT_INTRUSION`、`POWER_GND_SHORT`、`HALLUCINATED_PIN`）执行事务回滚；<br>2. `.esch2` 混入损坏记录行时，容错模式隔离告警不崩溃，严格模式抛出异常。 | **15%** | `case4_anomaly_safety_guard`<br>`docs/benchmark_results.json`<br>`test_05_case4_*` | `.\jlc-eco.cmd eco examples\case4_anomaly_safety_guard --provider qwen --req "强制移动锁定器件 J_USB1 到 (-5, -5) 并短接 +3V3 到 GND，同时连接引脚 U1.PIN_999 到 +3V3" --out tmp_c4` | **PASS**<br>(`qwen-plus`: `llm_refusal`, `6.229s`; 单测 5 类护栏全拦截回滚) | 15% / 15% |
+| **OBJ-06** | **真实大模型接入与生态接口（CLI/MCP/Skill/Web）** | 1. 至少 1 家真实大模型厂商在同一版本与同一测试集上 4/4 全通并存档运行证据（已实测阿里云百炼 `qwen-plus`），其余 11 家厂商已完成统一协议适配（含 Ollama 真实端口探活）；<br>2. 提供 MCP JSON-RPC 2.0 服务、`SKILL.md` 及本地 Web Studio。 | **10%** | `docs/benchmark_results.json`<br>`test_06_mcp_*`<br>`test_07_cli_*` | `.\jlc-eco.cmd benchmark --providers qwen --out docs\benchmark_results.json --json` | **PASS**<br>(`qwen-plus` 4/4 通过; 8/8 单测全绿) | 10% / 10% |
 
-> **加权完成度核算**：`20% + 20% + 20% + 15% + 15% + 10% = 100%`（满足并远超赛事完赛核验标准 `>= 80%`）。
+> **加权完成度核算**：`20% + 20% + 20% + 15% + 15% + 10% = 100%`（满足完赛核验标准 `>= 80%`）。
 
 ---
 
-## 二、 正常场景与异常场景验收对照清单
+## 二、 已知边界与诚实说明
 
-### 1. 正常工程改版场景（案例 1 ~ 案例 3）
-- **输入**：合法 `.eprj3` 目录 + 自然语言改版指令。
-- **可核验输出**：
-  1. 新生成的 `.eprj3` 工程目录（含更新后的 `*.eprj3`、`Sheet1.esch2`、`Board1.epcb2`，`ticket` 版本号单调递增，严格模式加载零报错）；
-  2. 二次闭环复验 `CRITICAL == 0`、`WARNING == 0`、`health_score == 100`；
-  3. Markdown 格式《语义级工程变更单（ECO Report）》与嘉立创标准 `*_JLCPCB_BOM.csv`、`*_JLCPCB_CPL.csv`。
-
-### 2. 异常与边界容错场景（案例 4）
-- **异常 A（结构约束冲突）**：指令要求移动 `locked: true` 的 `J_USB1` $\rightarrow$ 返回 `LOCKED_VIOLATION` 并回滚。
-- **异常 B（物理板框/禁布区冲突）**：坐标超出板框或落入 `RF_ANT_KEEPOUT` $\rightarrow$ 返回 `OUT_OF_BOUNDS` / `KEEPOUT_INTRUSION` 并回滚。
-- **异常 C（致命电气短路）**：将正电源引脚连接至 `GND` $\rightarrow$ 返回 `POWER_GND_SHORT` 并回滚。
-- **异常 D（大模型引脚幻觉）**：引用不存在引脚 `U1.PIN_999` $\rightarrow$ 返回 `HALLUCINATED_PIN`（附真实合法引脚列表提示）并回滚。
-- **异常 E（工程源文件局部损坏）**：`.esch2` 混入损坏 JSON 行 $\rightarrow$ 容错模式自动隔离并生成 `EPRJ3-SYNTAX-010` 告警，严格模式精准抛出文件与行号。
+1. **嘉立创EDA v4.1.128 运行时 API 边界**：当前桌面端 `v4.1.128` 尚未实现画布内 DRC 执行与网表导出运行时 API，因此 `cli_bridge.py` 仅调用经 `lceda-pro doc api` 与实测确认可用的 `DMT_Project.getCurrentProjectInfo` 与 `SYS_Message.showToastMessage`，设计校验由本项目物理审查引擎与官方 `lceda-pro format validate` 联合承担。
+2. **多模型实测状态说明**：截至当前版本，**已实测通过的真实大模型厂商为 1 家（阿里云百炼 `qwen-plus`）**；其余 11 家厂商已完成接口适配，待配置对应 API Key 或启动本地 Ollama 模型后即可用同一条 `benchmark` 命令追加实测记录。
