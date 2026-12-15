@@ -24,12 +24,40 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import re
 import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass
 from typing import Any, Dict, List, Optional, Tuple
+
+
+def resolve_env_var(name: str) -> str:
+    """Read env var from process environment, falling back to Windows User/Machine registry."""
+    if not name:
+        return ""
+    val = os.environ.get(name, "")
+    if val:
+        return val
+    if platform.system().lower() == "windows":
+        try:
+            import winreg  # type: ignore
+
+            for hive, subkey in (
+                (winreg.HKEY_CURRENT_USER, r"Environment"),
+                (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+            ):
+                try:
+                    with winreg.OpenKey(hive, subkey) as k:
+                        reg_val, _ = winreg.QueryValueEx(k, name)
+                        if reg_val:
+                            return str(reg_val).strip()
+                except OSError:
+                    continue
+        except ImportError:
+            pass
+    return ""
 
 
 @dataclass(frozen=True)
@@ -202,7 +230,7 @@ def call_llm_json(
         if key == "ollama" and os.environ.get("OLLAMA_HOST")
         else spec.base_url
     )
-    api_key = api_key_override or (os.environ.get(spec.env_key, "") if spec.env_key else "")
+    api_key = api_key_override or (resolve_env_var(spec.env_key) if spec.env_key else "")
 
     if spec.protocol != "deterministic" and spec.env_key and not api_key:
         raise RuntimeError(
@@ -328,7 +356,7 @@ def list_configured_providers() -> List[Dict[str, Any]]:
         if name == "ollama":
             ready, detail = probe_ollama_server()
         else:
-            ready = True if not spec.env_key else bool(os.environ.get(spec.env_key))
+            ready = True if not spec.env_key else bool(resolve_env_var(spec.env_key))
             detail = ""
         rows.append(
             {

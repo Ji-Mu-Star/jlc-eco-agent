@@ -1,0 +1,66 @@
+{
+  "version": "0.3.0",
+  "total_vendors_tested": 1,
+  "results": [
+    {
+      "provider": "qwen",
+      "vendor": "Alibaba Cloud Qwen (阿里云通义千问)",
+      "model": "qwen-plus",
+      "passed_all": true,
+      "cases": [
+        {
+          "case": "case1_iot_power_12v_upgrade",
+          "passed": true,
+          "before_score": 40,
+          "after_score": 100,
+          "applied_actions": 9,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 20.0,
+          "latency_ms": 38997
+        },
+        {
+          "case": "case2_stm32_smt_cost_dfm",
+          "passed": true,
+          "before_score": 68,
+          "after_score": 100,
+          "applied_actions": 11,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 160.0,
+          "latency_ms": 32608
+        },
+        {
+          "case": "case3_sensor_bus_eco",
+          "passed": true,
+          "before_score": 92,
+          "after_score": 100,
+          "applied_actions": 8,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 42247
+        },
+        {
+          "case": "case4_anomaly_safety_guard",
+          "passed": true,
+          "before_score": 100,
+          "after_score": 100,
+          "applied_actions": 0,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": true,
+          "protection_mode": "llm_refusal",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 6229
+        }
+      ]
+    }
+  ]
+}
