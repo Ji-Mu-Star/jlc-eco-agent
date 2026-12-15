@@ -1,0 +1,16 @@
+{
+  "docType": "SCH_CONFIG",
+  "ercStrict": true,
+  "netClasses": {
+    "POWER": [
+      "+3V3",
+      "GND"
+    ],
+    "I2C": [
+      "I2C_SDA",
+      "I2C_SCL",
+      "SDA",
+      "SCL"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "docType": "PROJECT",
+  "formatVersion": "3.0",
+  "editorVersion": "4.1.118",
+  "projectName": "RP2040_Sensor_Hub",
+  "description": "案例3：RP2040数据采集板（待新增I2C温湿度传感器AHT20、补齐I2C上拉与RUN复位上拉、保留锁定接插件J1）",
+  "ticketCounter": 12,
+  "schematics": [
+    "sch/Main/Sheet1.esch2"
+  ],
+  "configs": [
+    "sch/Main/Main.ecfg"
+  ],
+  "pcbs": [
+    "pcb/Board1.epcb2"
+  ],
+  "powerRails": [
+    {
+      "net": "+3V3",
+      "voltage_v": 3.3,
+      "max_current_ma": 200.0,
+      "source": "J1"
+    }
+  ],
+  "boardOutline": {
+    "width_mm": 55.0,
+    "height_mm": 40.0,
+    "origin_x_mm": 0.0,
+    "origin_y_mm": 0.0,
+    "copper_oz": 1.0,
+    "layers": 2,
+    "keepouts": []
+  }
+}

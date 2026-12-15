@@ -1,0 +1,48 @@
+{
+  "docType": "PROJECT",
+  "formatVersion": "3.0",
+  "editorVersion": "4.1.118",
+  "projectName": "ESP32C3_IoT_Node",
+  "description": "案例1：5V Type-C 供电 ESP32-C3 物联网节点板（待升级 12V 工业输入 + 修复 Type-C CC/热耗散/耐压/线宽）",
+  "ticketCounter": 23,
+  "schematics": [
+    "sch/Main/Sheet1.esch2"
+  ],
+  "configs": [
+    "sch/Main/Main.ecfg"
+  ],
+  "pcbs": [
+    "pcb/Board1.epcb2"
+  ],
+  "powerRails": [
+    {
+      "net": "VIN",
+      "voltage_v": 5.0,
+      "max_current_ma": 550.0,
+      "source": "J_USB1"
+    },
+    {
+      "net": "+3V3",
+      "voltage_v": 3.3,
+      "max_current_ma": 350.0,
+      "source": "U_REG1"
+    }
+  ],
+  "boardOutline": {
+    "width_mm": 50.0,
+    "height_mm": 36.0,
+    "origin_x_mm": 0.0,
+    "origin_y_mm": 0.0,
+    "copper_oz": 1.0,
+    "layers": 2,
+    "keepouts": [
+      {
+        "name": "ESP32_RF_Keepout",
+        "x_min_mm": 39.0,
+        "y_min_mm": 10.0,
+        "x_max_mm": 49.5,
+        "y_max_mm": 26.0
+      }
+    ]
+  }
+}

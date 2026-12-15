@@ -1,0 +1,11 @@
+{"type":"DOCHEAD","ticket":14}||{"docType":"PCB","uuid":"2c43e95f56c04f16","title":"Board1"}|
+{"type":"BOARD_OUTLINE","id":"brd_outline","ticket":14}||{"width_mm":50.0,"height_mm":36.0,"origin_x_mm":0.0,"origin_y_mm":0.0,"copper_oz":1.0,"layers":2}|
+{"type":"KEEPOUT","id":"kz_0","ticket":15}||{"name":"ESP32_RF_Keepout","x_min_mm":39.0,"y_min_mm":10.0,"x_max_mm":49.5,"y_max_mm":26.0}|
+{"type":"FOOTPRINT","id":"fp_j_usb1","ticket":16}||{"id":"fp_j_usb1","designator":"J_USB1","footprint":"USB-C-SMD-16P","x_mm":6.0,"y_mm":18.0,"rotation":0.0,"layer":"TOP","locked":true,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_u_reg1","ticket":17}||{"id":"fp_u_reg1","designator":"U_REG1","footprint":"SOT-223","x_mm":18.0,"y_mm":18.0,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_c_in1","ticket":18}||{"id":"fp_c_in1","designator":"C_IN1","footprint":"C0805","x_mm":13.5,"y_mm":21.0,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_u_mcu1","ticket":19}||{"id":"fp_u_mcu1","designator":"U_MCU1","footprint":"ESP32-C3-MINI-1","x_mm":32.0,"y_mm":18.0,"rotation":0.0,"layer":"TOP","locked":true,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_c_dec1","ticket":20}||{"id":"fp_c_dec1","designator":"C_DEC1","footprint":"C0603","x_mm":29.8,"y_mm":18.0,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_r_en1","ticket":21}||{"id":"fp_r_en1","designator":"R_EN1","footprint":"R0603","x_mm":29.5,"y_mm":14.5,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"TRACK","id":"trk_vin_main","ticket":22}||{"id":"trk_vin_main","net":"VIN","width_mm":0.16,"layer":"TOP","points":[[6.0,18.0],[18.0,18.0]],"expected_current_ma":650.0}|
+{"type":"TRACK","id":"trk_3v3_main","ticket":23}||{"id":"trk_3v3_main","net":"+3V3","width_mm":0.45,"layer":"TOP","points":[[18.0,18.0],[32.0,18.0]],"expected_current_ma":350.0}|

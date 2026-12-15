@@ -1,0 +1,11 @@
+{"type":"DOCHEAD","ticket":2}||{"docType":"SCH_PAGE","uuid":"60580df042b7eaa4","title":"Sheet1"}|
+{"type":"META","ticket":2}||{"editorVersion":"4.1.118","grid":10,"unit":"0.01inch"}|
+{"type":"POWER_RAIL","id":"rail_+3V3","ticket":3}||{"net":"+3V3","voltage_v":3.3,"max_current_ma":200.0,"source":"EXTERNAL"}|
+{"type":"COMPONENT","id":"comp_j_usb1","ticket":4}||{"id":"comp_j_usb1","designator":"J_USB1","value":"USB-Type-C-16P","footprint":"USB-C-SMD-16P","lcsc":"C2765186","category":"CONNECTOR","x":0.0,"y":0.0,"rotation":0.0,"sheet":"Main","pins":[{"number":"A4","name":"VBUS","net":"+3V3","elec_type":"POWER_OUT"},{"number":"A1","name":"GND","net":"GND","elec_type":"GND"}],"attributes":{"smt_library_type":"basic"}}|
+{"type":"COMPONENT","id":"comp_u1","ticket":5}||{"id":"comp_u1","designator":"U1","value":"ESP32-C3-MINI-1","footprint":"ESP32-C3-MINI-1","lcsc":"C2934560","category":"MCU","x":0.0,"y":0.0,"rotation":0.0,"sheet":"Main","pins":[{"number":"1","name":"GND","net":"GND","elec_type":"GND"},{"number":"2","name":"3V3","net":"+3V3","elec_type":"POWER_IN"},{"number":"8","name":"CHIP_PU","net":"EN_NET","elec_type":"RESET"}],"attributes":{"smt_library_type":"basic"}}|
+{"type":"COMPONENT","id":"comp_r1","ticket":6}||{"id":"comp_r1","designator":"R1","value":"10k","footprint":"R0603","lcsc":"C25804","category":"R","x":0.0,"y":0.0,"rotation":0.0,"sheet":"Main","pins":[{"number":"1","name":"1","net":"+3V3","elec_type":"PASSIVE"},{"number":"2","name":"2","net":"EN_NET","elec_type":"PASSIVE"}],"attributes":{"smt_library_type":"basic"}}|
+{"type":"COMPONENT","id":"comp_c1","ticket":7}||{"id":"comp_c1","designator":"C1","value":"100nF","footprint":"C0603","lcsc":"C14663","category":"C","x":0.0,"y":0.0,"rotation":0.0,"sheet":"Main","pins":[{"number":"1","name":"1","net":"+3V3","elec_type":"PASSIVE"},{"number":"2","name":"2","net":"GND","elec_type":"PASSIVE"}],"attributes":{"rated_voltage_v":50.0,"smt_library_type":"basic"}}|
+{"type":"NET","id":"net_+3V3","ticket":8}||{"net":"+3V3","endpoints":["J_USB1.A4(VBUS)","U1.2(3V3)","R1.1(1)","C1.1(1)"]}|
+{"type":"NET","id":"net_EN_NET","ticket":9}||{"net":"EN_NET","endpoints":["U1.8(CHIP_PU)","R1.2(2)"]}|
+{"type":"NET","id":"net_GND","ticket":10}||{"net":"GND","endpoints":["J_USB1.A1(GND)","U1.1(GND)","C1.2(2)"]}|
+{"type":"CORRUPTED","ticket":999}||{BROKEN_JSON_PAYLOAD|

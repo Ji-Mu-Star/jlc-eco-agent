@@ -1,0 +1,34 @@
+{
+  "docType": "PROJECT",
+  "formatVersion": "3.0",
+  "editorVersion": "4.1.118",
+  "projectName": "STM32G070_Control_Board",
+  "description": "案例2：STM32G070工业控制板（含8种扩展库阻容多收¥160换料费、去耦电容距MCU达28.6mm、丝印压焊盘）",
+  "ticketCounter": 31,
+  "schematics": [
+    "sch/Main/Sheet1.esch2"
+  ],
+  "configs": [
+    "sch/Main/Main.ecfg"
+  ],
+  "pcbs": [
+    "pcb/Board1.epcb2"
+  ],
+  "powerRails": [
+    {
+      "net": "+3V3",
+      "voltage_v": 3.3,
+      "max_current_ma": 250.0,
+      "source": "J_PWR1"
+    }
+  ],
+  "boardOutline": {
+    "width_mm": 65.0,
+    "height_mm": 45.0,
+    "origin_x_mm": 0.0,
+    "origin_y_mm": 0.0,
+    "copper_oz": 1.0,
+    "layers": 2,
+    "keepouts": []
+  }
+}

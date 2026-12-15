@@ -1,0 +1,7 @@
+{"type":"DOCHEAD","ticket":10}||{"docType":"PCB","uuid":"62ec3653141e5b95","title":"Board1"}|
+{"type":"BOARD_OUTLINE","id":"brd_outline","ticket":10}||{"width_mm":45.0,"height_mm":32.0,"origin_x_mm":0.0,"origin_y_mm":0.0,"copper_oz":1.0,"layers":2}|
+{"type":"KEEPOUT","id":"kz_0","ticket":11}||{"name":"RF_ANT_KEEPOUT","x_min_mm":35.0,"y_min_mm":8.0,"x_max_mm":44.5,"y_max_mm":24.0}|
+{"type":"FOOTPRINT","id":"fp_j_usb1","ticket":12}||{"id":"fp_j_usb1","designator":"J_USB1","footprint":"USB-C-SMD-16P","x_mm":6.0,"y_mm":16.0,"rotation":0.0,"layer":"TOP","locked":true,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_u1","ticket":13}||{"id":"fp_u1","designator":"U1","footprint":"ESP32-C3-MINI-1","x_mm":26.0,"y_mm":16.0,"rotation":0.0,"layer":"TOP","locked":true,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_r1","ticket":14}||{"id":"fp_r1","designator":"R1","footprint":"R0603","x_mm":22.0,"y_mm":14.0,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
+{"type":"FOOTPRINT","id":"fp_c1","ticket":15}||{"id":"fp_c1","designator":"C1","footprint":"C0603","x_mm":23.5,"y_mm":16.0,"rotation":0.0,"layer":"TOP","locked":false,"silkscreen_pad_overlap":false,"pads":[]}|
