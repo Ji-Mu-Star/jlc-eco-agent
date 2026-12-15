@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jlc-eco-agent"
+version = "0.3.0"
+description = "AI-Driven Electrical Margin Audit, JLCPCB SMT Cost/DFM Optimization & Automated ECO Agent for EasyEDA Pro (.eprj3 & CLI/MCP)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "JLC-ECO Open Source Contributors"}
+]
+keywords = ["easyeda-pro", "jlceda", "eprj3", "mcp", "eda-agent", "dfm", "eco", "hardware-ai"]
+dependencies = []
+
+[project.scripts]
+jlc-eco = "jlc_eco.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jlc_eco*"]
