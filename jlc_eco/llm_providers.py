@@ -303,10 +303,33 @@ def _dispatch_http_request(
     raise ValueError(f"Unsupported protocol: {protocol}")
 
 
+def probe_ollama_server(timeout_sec: float = 1.5) -> Tuple[bool, str]:
+    """Real network probe of the local Ollama service.
+
+    GETs ``/api/tags`` on ``OLLAMA_HOST`` (default 127.0.0.1:11434) and only
+    reports READY when the service answers with a JSON model list.
+    """
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    try:
+        req = urllib.request.Request(f"{host}/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        models = [str(m.get("name", "")) for m in data.get("models", [])]
+        if models:
+            return True, ", ".join(models[:5])
+        return False, "Ollama service responded but has no models pulled"
+    except Exception as exc:
+        return False, f"unreachable: {type(exc).__name__}"
+
+
 def list_configured_providers() -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     for name, spec in PROVIDER_REGISTRY.items():
-        ready = True if not spec.env_key else bool(os.environ.get(spec.env_key))
+        if name == "ollama":
+            ready, detail = probe_ollama_server()
+        else:
+            ready = True if not spec.env_key else bool(os.environ.get(spec.env_key))
+            detail = ""
         rows.append(
             {
                 "provider": name,
@@ -314,6 +337,7 @@ def list_configured_providers() -> List[Dict[str, Any]]:
                 "default_model": spec.default_model,
                 "env_key": spec.env_key or "(none / local)",
                 "api_key_configured": ready,
+                "probe_detail": detail,
             }
         )
     return rows

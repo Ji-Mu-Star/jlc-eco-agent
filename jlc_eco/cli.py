@@ -62,7 +62,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"[状态说明]       {cli_status['message']}\n")
     print("[多模型厂商网关 (12+ 厂商原生适配)]")
     for p in providers:
-        flag = "READY" if p["api_key_configured"] else f"缺少环境变量 {p['env_key']}"
+        if p["provider"] == "ollama":
+            if p["api_key_configured"]:
+                flag = f"READY (已探测到本地服务，模型: {p['probe_detail']})"
+            else:
+                flag = f"未探测到本地服务 ({p['probe_detail']})"
+        elif p["api_key_configured"]:
+            flag = "READY"
+        else:
+            flag = f"缺少环境变量 {p['env_key']}"
         print(f"  - {p['provider']:<14} | {p['vendor']:<36} | 默认模型: {p['default_model']:<28} | [{flag}]")
     return 0
 

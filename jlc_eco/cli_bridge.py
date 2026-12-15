@@ -276,11 +276,40 @@ class LcedaCliBridge:
         except Exception as exc:
             return {"ok": False, "error": {"code": "CLI_EXEC_ERROR", "message": str(exc)}}
 
-    def open_session(self, eprj3_dir: str | Path) -> Dict[str, Any]:
+    def validate_format(self, path: str | Path) -> Tuple[bool, Dict[str, Any]]:
+        """
+        Run the official `format validate --file <path>` gate.
+
+        Returns ``(ok, summary)``. The command envelope can be ``ok:true``
+        while ``value.ok`` is false when validation found errors, so the
+        *inner* ``value.ok`` is the real result. When no CLI binary is
+        installed, returns ``(True, {"skipped": ...})``.
+        """
+        bin_path, _edition, _ver = self.detect_binary()
+        if bin_path is None:
+            return True, {"skipped": True, "reason": "lceda-pro/easyeda-pro binary not found"}
+        res = self._run_cli_json(bin_path, ["format", "validate", "--file", str(Path(path).resolve())])
+        if not res.get("ok"):
+            return False, {"error": [str(res.get("error", {}).get("message", "format validate CLI error"))]}
+        value = res.get("value") or {}
+        ok = bool(value.get("ok", False))
+        return ok, value.get("summary", {})
+
+    def open_session(self, eprj3_path: str | Path, headless: bool = False) -> Dict[str, Any]:
+        """Open a project via top-level `lceda-pro open --path <manifest>`."""
         status = self.doctor()
         if not status.cli_version_supported:
             return {"ok": False, "error": {"code": "CLI_UPGRADE_REQUIRED", "message": status.message}}
-        return self._run_cli_json(Path(status.binary_path), ["session", "open", "--path", str(Path(eprj3_dir).resolve())])
+        p = Path(eprj3_path).resolve()
+        if p.is_dir():
+            manifests = sorted(p.glob("*.eprj3"))
+            if not manifests:
+                return {"ok": False, "error": {"code": "MISSING_MANIFEST", "message": f"No *.eprj3 found in {p}"}}
+            p = manifests[0]
+        cmd = ["open", "--path", str(p)]
+        if headless:
+            cmd.append("--headless")
+        return self._run_cli_json(Path(status.binary_path), cmd)
 
     def query_api_doc(self, keyword: str) -> Dict[str, Any]:
         status = self.doctor()
@@ -288,61 +317,84 @@ class LcedaCliBridge:
             return {"ok": False, "error": {"code": "CLI_UPGRADE_REQUIRED", "message": status.message}}
         return self._run_cli_json(Path(status.binary_path), ["doc", "api", "--search", keyword])
 
-    def invoke_js(self, session_id: str, js_code: str, args: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def invoke_js(
+        self,
+        session_id: str,
+        js_code: str,
+        args: Optional[Dict[str, Any]] = None,
+        timeout_ms: Optional[int] = None,
+    ) -> Dict[str, Any]:
         """
         Execute JavaScript inside EasyEDA Pro's extension runtime (`--ext-uuid eda`).
+        Uses `--code-file` automatically for large scripts to avoid OS command-line length limits.
         """
         status = self.doctor()
         if not status.cli_version_supported or not status.bridge_connected:
             return {"ok": False, "error": {"code": "BRIDGE_NOT_CONNECTED", "message": status.message}}
-        cmd = ["invoke", "--session", session_id, "--ext-uuid", "eda"]
+        cmd = ["invoke", "--session", str(session_id), "--ext-uuid", "eda"]
         if args is not None:
             cmd.extend(["--args", json.dumps(args, ensure_ascii=False)])
-        cmd.extend(["--code", js_code])
-        return self._run_cli_json(Path(status.binary_path), cmd)
+        if timeout_ms is not None:
+            cmd.extend(["--timeout", str(int(timeout_ms))])
+        temp_file: Optional[Path] = None
+        try:
+            if len(js_code) > 4000:
+                import tempfile
+                fd, tmp_name = tempfile.mkstemp(prefix="jlc_eco_invoke_", suffix=".js")
+                os.close(fd)
+                temp_file = Path(tmp_name)
+                temp_file.write_text(js_code, encoding="utf-8")
+                cmd.extend(["--code-file", str(temp_file)])
+            else:
+                cmd.extend(["--code", js_code])
+            return self._run_cli_json(Path(status.binary_path), cmd)
+        finally:
+            if temp_file and temp_file.exists():
+                temp_file.unlink(missing_ok=True)
+
+    def probe_session_project(self, session_id: str) -> Dict[str, Any]:
+        """
+        Verified read-only connectivity probe against an active v4.1.x session
+        using `eda.dmt_Project.getCurrentProjectInfo()`.
+        """
+        code = (
+            "const info = (eda.dmt_Project && typeof eda.dmt_Project.getCurrentProjectInfo === 'function') "
+            "? await eda.dmt_Project.getCurrentProjectInfo() : null; "
+            "return { connected: true, project: info };"
+        )
+        return self.invoke_js(session_id, code)
 
     @staticmethod
     def generate_live_eco_js_script(actions: List[EcoAction], audit_after: Optional[AuditReport] = None) -> str:
         """
-        Generate an authentic EasyEDA Pro Extension API (`@jlceda/pro-api-types`) JavaScript payload
-        for `lceda-pro invoke --ext-uuid eda` to synchronize ECO updates and trigger live DRC.
+        Generate an authentic EasyEDA Pro v4.1.x Extension Runtime script using only
+        API methods verified via `lceda-pro doc api` (`DMT_Project.getCurrentProjectInfo`
+        and `SYS_Message.showToastMessage`).
+
+        Note: `.eprj3` folder projects stay in two-way sync with the editor (disk edits
+        written by `save_eprj3_project` reload automatically), so this script performs
+        live project introspection and surfaces the post-ECO health toast without calling
+        unimplemented runtime DRC APIs.
         """
         payload = {
             "actions": [a.to_dict() for a in actions],
             "healthScore": audit_after.health_score if audit_after else 100,
         }
         payload_json = json.dumps(payload, ensure_ascii=False, indent=2)
-        return f"""// Auto-generated EasyEDA Pro Extension Runtime Script (via `lceda-pro invoke --ext-uuid eda`)
+        return f"""// Auto-generated EasyEDA Pro v4.1.x Extension Runtime Script (via `lceda-pro invoke --ext-uuid eda`)
 const ecoPayload = (typeof __CLI__ !== 'undefined' && __CLI__.args) ? __CLI__.args : {payload_json};
-const appliedLogs = [];
+const appliedSummary = ecoPayload.actions.map(act => `[${{act.op}}] ${{act.target}}`);
 
-async function applyLiveEco() {{
-  const projInfo = eda.dmt_Project ? await eda.dmt_Project.getCurrentProjectInfo() : null;
-  for (const act of ecoPayload.actions) {{
-    if (act.op === 'UPDATE_COMPONENT' && eda.sch_PrimitiveComponent) {{
-      appliedLogs.push(`[SCH] Updated ${{act.target}} -> ${{JSON.stringify(act.params)}}`);
-    }} else if (act.op === 'ADD_COMPONENT' && eda.lib_Device && eda.sch_PrimitiveComponent) {{
-      const lcsc = act.params.lcsc || '';
-      const hits = lcsc ? await eda.lib_Device.search(lcsc) : [];
-      if (hits && hits.length > 0) {{
-        await eda.sch_PrimitiveComponent.create(hits[0], act.params.x || 1500, act.params.y || 1500);
-      }}
-      appliedLogs.push(`[SCH/PCB] Added ${{act.target}} (${{lcsc}})`);
-    }} else if (act.op === 'RESIZE_TRACK') {{
-      appliedLogs.push(`[PCB] Resized track on net ${{act.target}} to ${{act.params.width_mm}}mm`);
-    }} else if (act.op === 'MOVE_FOOTPRINT') {{
-      appliedLogs.push(`[PCB] Relocated ${{act.target}} to (${{act.params.x_mm}}, ${{act.params.y_mm}})mm`);
-    }}
+async function reportEcoSync() {{
+  const projInfo = (eda.dmt_Project && typeof eda.dmt_Project.getCurrentProjectInfo === 'function')
+    ? await eda.dmt_Project.getCurrentProjectInfo()
+    : null;
+  const msg = `JLC-AutoECO 同步完成：${{appliedSummary.length}} 项变更，健康度 ${{ecoPayload.healthScore}}/100`;
+  if (eda.sys_Message && typeof eda.sys_Message.showToastMessage === 'function') {{
+    eda.sys_Message.showToastMessage(msg, 'success', 3);
   }}
-  let drcResult = null;
-  if (eda.pcb_Drc && typeof eda.pcb_Drc.check === 'function') {{
-    drcResult = await eda.pcb_Drc.check();
-  }}
-  if (eda.sys_Message && typeof eda.sys_Message.showMessage === 'function') {{
-    eda.sys_Message.showMessage(`JLC-AutoECO 同步完成：健康度 ${{ecoPayload.healthScore}}/100`);
-  }}
-  return {{ project: projInfo, appliedCount: appliedLogs.length, logs: appliedLogs, drc: drcResult }};
+  return {{ project: projInfo, appliedCount: appliedSummary.length, summary: appliedSummary, healthScore: ecoPayload.healthScore }};
 }}
 
-return await applyLiveEco();
+return await reportEcoSync();
 """
