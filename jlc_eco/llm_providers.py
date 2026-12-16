@@ -124,7 +124,7 @@ PROVIDER_REGISTRY: Dict[str, ProviderSpec] = {
         vendor_label="Zhipu AI (智谱清言 GLM)",
         protocol="openai_compat",
         base_url="https://open.bigmodel.cn/api/paas/v4/chat/completions",
-        default_model="glm-4-flash",
+        default_model="glm-4.7-flash",
         env_key="ZHIPUAI_API_KEY",
     ),
     "kimi": ProviderSpec(
@@ -212,7 +212,7 @@ def call_llm_json(
     model_override: Optional[str] = None,
     api_key_override: Optional[str] = None,
     base_url_override: Optional[str] = None,
-    timeout_sec: int = 45,
+    timeout_sec: int = 90,
     max_retries: int = 2,
 ) -> Tuple[Dict[str, Any], LlmCallMetadata]:
     """
@@ -240,8 +240,9 @@ def call_llm_json(
     t0 = time.perf_counter()
     last_err = ""
     current_user_prompt = user_prompt
+    total_attempts = max_retries + 2
 
-    for attempt in range(max_retries + 1):
+    for attempt in range(total_attempts):
         try:
             raw_reply = _dispatch_http_request(
                 protocol=spec.protocol,
@@ -263,14 +264,27 @@ def call_llm_json(
                 retry_count=attempt,
                 status="ok",
             )
+        except urllib.error.HTTPError as http_exc:
+            err_body = ""
+            try:
+                err_body = http_exc.read().decode("utf-8", errors="replace")[:300]
+            except Exception:
+                pass
+            last_err = f"HTTP {http_exc.code} {http_exc.reason}: {err_body}".strip()
+            if http_exc.code in (429, 502, 503, 504) and attempt < total_attempts - 1:
+                time.sleep(min(20.0, 4.0 * (2 ** attempt)))
+                continue
+            break
         except Exception as exc:
             last_err = str(exc)
+            if attempt >= max_retries:
+                break
             current_user_prompt = (
                 f"{user_prompt}\n\n[SCHEMA REPAIR NOTICE]: Your previous response failed JSON parsing "
                 f"with error: {last_err}. Return ONLY a single valid JSON object with key 'actions'."
             )
 
-    raise RuntimeError(f"LLM provider '{spec.name}' ({model}) failed after {max_retries + 1} attempts: {last_err}")
+    raise RuntimeError(f"LLM provider '{spec.name}' ({model}) failed after {attempt + 1} attempts: {last_err}")
 
 
 def _dispatch_http_request(

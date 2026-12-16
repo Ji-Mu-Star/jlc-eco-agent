@@ -105,6 +105,7 @@ STUDIO_HTML = """<!DOCTYPE html>
     </div>
     <div class="btn-row">
       <button class="btn-outline" style="flex:1;" onclick="exportJlcCsv()">📦 导出嘉立创 BOM.csv & CPL.csv</button>
+      <button class="btn-outline" style="flex:1;border-color:#38bdf8;color:#7dd3fc;" onclick="openInJlcEda()">🖥️ 在嘉立创EDA中打开</button>
     </div>
     <div id="exportMsg" style="font-size:12px;color:#34d399;margin-top:8px;"></div>
   </div>
@@ -323,6 +324,22 @@ async function exportJlcCsv() {
   }
 }
 
+async function openInJlcEda() {
+  const targetPath = LAST_OUTPUT_DIR || document.getElementById('projectPath').value.trim();
+  if (!targetPath) return;
+  document.getElementById('exportMsg').textContent = '⏳ 正在调用 lceda-pro open 打开工程...';
+  const res = await fetch('/api/open_eda', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({project_path: targetPath})
+  });
+  const data = await res.json();
+  if (data.ok) {
+    document.getElementById('exportMsg').textContent = `✅ 已在嘉立创EDA专业版打开工程（Session: ${data.session_id || '已激活'}）`;
+  } else {
+    document.getElementById('exportMsg').textContent = `⚠️ 无法打开: ${data.error}`;
+  }
+}
+
 initStudio();
 </script>
 </body>
@@ -443,6 +460,20 @@ def run_web_studio(host: str = "127.0.0.1", port: int = 8768) -> None:
                     export_dir = out_workspace / f"{proj.project_name}_jlcpcb_smt"
                     bom_p, cpl_p = export_jlcpcb_bom_and_cpl(proj, export_dir)
                     self._send_json({"ok": True, "bom_csv": str(bom_p), "cpl_csv": str(cpl_p)})
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, status=400)
+                return
+
+            if self.path == "/api/open_eda":
+                try:
+                    resp = LcedaCliBridge().open_session(body["project_path"])
+                    if resp.get("ok"):
+                        val = resp.get("value") or {}
+                        sid = val.get("sessionId", "") if isinstance(val, dict) else ""
+                        self._send_json({"ok": True, "session_id": sid})
+                    else:
+                        err = (resp.get("error") or {}).get("message", "打开失败")
+                        self._send_json({"ok": False, "error": err}, status=400)
                 except Exception as exc:
                     self._send_json({"ok": False, "error": str(exc)}, status=400)
                 return

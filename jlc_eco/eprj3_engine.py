@@ -1262,6 +1262,9 @@ def load_eprj3_project(path: str | Path, strict: bool = False) -> Eprj3Project:
         except Exception as exc:
             warnings.append(f"sidecar {SIDECAR_NAME} unreadable ({exc}) — native fallback used")
     else:
+        from .jlc_parts_db import lookup_jlc_part
+
+        inferred_rails: Dict[str, PowerRail] = {}
         for comp in components:
             dev = next((d for d in devices.values() if d.get("title") == comp.value), {})
             part_class = dev.get("part_class") or ""
@@ -1269,11 +1272,39 @@ def load_eprj3_project(path: str | Path, strict: bool = False) -> Eprj3Project:
                 comp.attributes.setdefault("smt_library_type", "basic")
             elif part_class == "Extended Part":
                 comp.attributes.setdefault("smt_library_type", "extended")
+
+            cat_entry = lookup_jlc_part(comp.lcsc)
+            if cat_entry:
+                if not comp.value or comp.value.startswith("={") or comp.value.upper() == cat_entry.mpn.upper():
+                    comp.value = cat_entry.value
+                comp.attributes.setdefault("smt_library_type", cat_entry.library_type)
+                for sk, sv in cat_entry.specs.items():
+                    comp.attributes.setdefault(sk, sv)
+                if not comp.category or comp.category in ("OTHER", "IC"):
+                    comp.category = cat_entry.category
+
             if not comp.category or comp.category == "OTHER":
                 m = re.match(r"^([A-Za-z]+)", comp.designator or "")
                 prefix = m.group(1).upper() if m else ""
-                comp.category = {"R": "R", "C": "C", "L": "L", "D": "D", "Q": "Q",
+                comp.category = {"R": "R", "C": "C", "L": "L", "D": "D", "Q": "Q", "LED": "LED",
                                  "J": "CONNECTOR", "P": "CONNECTOR", "U": "IC"}.get(prefix, "OTHER")
+
+            for pin in comp.pins:
+                nu = (pin.net or "").strip().upper()
+                if not nu or nu in inferred_rails:
+                    continue
+                if nu in ("+24V", "24V", "VIN_24V"):
+                    inferred_rails[nu] = PowerRail(net=pin.net, voltage_v=24.0, max_current_ma=500.0)
+                elif nu in ("+12V", "12V", "VIN_12V"):
+                    inferred_rails[nu] = PowerRail(net=pin.net, voltage_v=12.0, max_current_ma=500.0)
+                elif nu in ("+5V", "5V", "VBUS", "VCC_5V", "USB_5V"):
+                    inferred_rails[nu] = PowerRail(net=pin.net, voltage_v=5.0, max_current_ma=500.0)
+                elif nu in ("VBAT", "BAT+", "BATT", "V_BAT"):
+                    inferred_rails[nu] = PowerRail(net=pin.net, voltage_v=4.2, max_current_ma=300.0)
+                elif nu in ("+3V3", "3V3", "3.3V", "VCC_3V3", "VDD"):
+                    inferred_rails[nu] = PowerRail(net=pin.net, voltage_v=3.3, max_current_ma=300.0)
+
+        rails = list(inferred_rails.values())
 
     return Eprj3Project(
         project_name=project_name,

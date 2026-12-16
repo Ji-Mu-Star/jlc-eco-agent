@@ -17,6 +17,7 @@ import argparse
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -221,15 +222,26 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
     results: List[Dict[str, Any]] = []
     tmp_root = Path(tempfile.mkdtemp(prefix="jlc_eco_bench_"))
 
-    for prov in providers:
+    for raw_prov in providers:
+        if ":" in raw_prov:
+            prov, model_override = raw_prov.split(":", 1)
+            prov = prov.strip().lower()
+            model_override = model_override.strip() or None
+        else:
+            prov = raw_prov.strip().lower()
+            model_override = None
+
         if prov not in PROVIDER_REGISTRY:
             results.append({"provider": prov, "passed_all": False, "error": "Unknown provider"})
             continue
         spec = PROVIDER_REGISTRY[prov]
+        effective_model = model_override or spec.default_model
         case_outcomes: List[Dict[str, Any]] = []
         vendor_passed = True
 
-        for folder, prompt, expect_apply_ok in benchmark_cases:
+        for idx_case, (folder, prompt, expect_apply_ok) in enumerate(benchmark_cases):
+            if idx_case > 0 and prov != "deterministic" and getattr(args, "delay", 0.0) > 0:
+                time.sleep(float(args.delay))
             c_dir = examples_root / folder
             try:
                 proj = load_eprj3_project(c_dir)
@@ -239,6 +251,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                     requirement=prompt,
                     output_dir=out_dir,
                     provider=prov,
+                    model=model_override,
                     allow_symbolic_fallback=False,
                 )
                 if expect_apply_ok:
@@ -295,7 +308,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
             {
                 "provider": prov,
                 "vendor": spec.vendor_label,
-                "model": spec.default_model,
+                "model": effective_model,
                 "passed_all": vendor_passed,
                 "cases": case_outcomes,
             }
@@ -369,6 +382,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ben.add_argument("--providers", default="deterministic", help="逗号分隔的厂商列表，如 deterministic,deepseek,qwen,gemini,openai")
     p_ben.add_argument("--examples-dir", help="测试案例根目录")
     p_ben.add_argument("--out", help="JSON 实测记录输出路径")
+    p_ben.add_argument("--delay", type=float, default=2.0, help="相邻测试案例间隔秒数，避免免费模型触发 QPS 限流 (默认 2.0s)")
     p_ben.add_argument("--json", action="store_true", help="输出标准 JSON")
     p_ben.set_defaults(func=cmd_benchmark)
 

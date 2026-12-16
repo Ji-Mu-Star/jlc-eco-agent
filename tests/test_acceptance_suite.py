@@ -316,6 +316,27 @@ class JlcEcoAcceptanceTestSuite(unittest.TestCase):
             f"official format validate reported errors:\n" +
             "\n".join(f"  {p}: {s}" for p, s in failures))
 
+    def test_09_zero_sidecar_foreign_eprj3_and_parts_catalog(self) -> None:
+        """[验收项 T9] 零侧车外部 .eprj3 工程自动语义推断与 60+ 嘉立创基础库归一化匹配"""
+        from jlc_eco.jlc_parts_db import JLC_PARTS_CATALOG, recommend_basic_alternative
+
+        self.assertGreaterEqual(len(JLC_PARTS_CATALOG), 60)
+        self.assertEqual(recommend_basic_alternative("R", "4k7", "R0603").lcsc, "C25900")
+        self.assertEqual(recommend_basic_alternative("C", "0.1uF", "C0603").lcsc, "C14663")
+
+        # Copy case1 and delete jlc_eco_semantics.json to simulate a foreign native .eprj3 project
+        foreign_dir = self.tmp_dir / "foreign_case1"
+        shutil.copytree(self.examples_dir / "case1_iot_power_12v_upgrade", foreign_dir)
+        sidecar = foreign_dir / "jlc_eco_semantics.json"
+        if sidecar.exists():
+            sidecar.unlink()
+
+        proj = load_eprj3_project(foreign_dir, strict=True)
+        self.assertGreaterEqual(len(proj.components), 6)
+        self.assertGreaterEqual(len(proj.power_rails), 1)
+        rep = run_full_audit(proj)
+        self.assertGreaterEqual(rep.critical_count, 2)  # Still catches Type-C CC1/CC2 bugs with zero sidecar!
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
