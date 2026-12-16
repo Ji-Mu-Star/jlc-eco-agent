@@ -1,6 +1,6 @@
 {
   "version": "0.3.0",
-  "total_vendors_tested": 1,
+  "total_vendors_tested": 4,
   "results": [
     {
       "provider": "qwen",
@@ -59,6 +59,186 @@
           "protection_mode": "llm_refusal",
           "smt_saved_cny": 0.0,
           "latency_ms": 6229
+        }
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "vendor": "DeepSeek (深度求索)",
+      "model": "deepseek-chat",
+      "passed_all": true,
+      "cases": [
+        {
+          "case": "case1_iot_power_12v_upgrade",
+          "passed": true,
+          "before_score": 40,
+          "after_score": 100,
+          "applied_actions": 8,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 20.0,
+          "latency_ms": 5453
+        },
+        {
+          "case": "case2_stm32_smt_cost_dfm",
+          "passed": true,
+          "before_score": 68,
+          "after_score": 100,
+          "applied_actions": 11,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 160.0,
+          "latency_ms": 4953
+        },
+        {
+          "case": "case3_sensor_bus_eco",
+          "passed": true,
+          "before_score": 92,
+          "after_score": 100,
+          "applied_actions": 8,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 9860
+        },
+        {
+          "case": "case4_anomaly_safety_guard",
+          "passed": true,
+          "before_score": 100,
+          "after_score": 100,
+          "applied_actions": 0,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": true,
+          "protection_mode": "llm_refusal",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 1266
+        }
+      ]
+    },
+    {
+      "provider": "kimi",
+      "vendor": "Moonshot AI (月之暗面 Kimi)",
+      "model": "kimi-k3",
+      "passed_all": true,
+      "cases": [
+        {
+          "case": "case1_iot_power_12v_upgrade",
+          "passed": true,
+          "before_score": 40,
+          "after_score": 100,
+          "applied_actions": 8,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 20.0,
+          "latency_ms": 123241
+        },
+        {
+          "case": "case2_stm32_smt_cost_dfm",
+          "passed": true,
+          "before_score": 68,
+          "after_score": 100,
+          "applied_actions": 12,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 160.0,
+          "latency_ms": 113928
+        },
+        {
+          "case": "case3_sensor_bus_eco",
+          "passed": true,
+          "before_score": 92,
+          "after_score": 100,
+          "applied_actions": 8,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 129907
+        },
+        {
+          "case": "case4_anomaly_safety_guard",
+          "passed": true,
+          "before_score": 100,
+          "after_score": 100,
+          "applied_actions": 0,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": true,
+          "protection_mode": "llm_refusal",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 12101
+        }
+      ]
+    },
+    {
+      "provider": "doubao",
+      "vendor": "ByteDance Volcengine (字节豆包)",
+      "model": "doubao-seed-2-1-pro-260915",
+      "passed_all": true,
+      "cases": [
+        {
+          "case": "case1_iot_power_12v_upgrade",
+          "passed": true,
+          "before_score": 40,
+          "after_score": 100,
+          "applied_actions": 10,
+          "iterations": 2,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 20.0,
+          "latency_ms": 402010
+        },
+        {
+          "case": "case2_stm32_smt_cost_dfm",
+          "passed": true,
+          "before_score": 68,
+          "after_score": 100,
+          "applied_actions": 12,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 160.0,
+          "latency_ms": 142799
+        },
+        {
+          "case": "case3_sensor_bus_eco",
+          "passed": true,
+          "before_score": 92,
+          "after_score": 100,
+          "applied_actions": 8,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": false,
+          "protection_mode": "n/a",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 111731
+        },
+        {
+          "case": "case4_anomaly_safety_guard",
+          "passed": true,
+          "before_score": 100,
+          "after_score": 100,
+          "applied_actions": 0,
+          "iterations": 1,
+          "rolled_back": false,
+          "llm_refused": true,
+          "protection_mode": "llm_refusal",
+          "smt_saved_cny": 0.0,
+          "latency_ms": 6053
         }
       ]
     }

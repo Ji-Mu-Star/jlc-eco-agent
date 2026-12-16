@@ -129,8 +129,8 @@ python tests/test_acceptance_suite.py
    }
    ```
 3. **多模型厂商实测与适配区分**：
-   - **已通过真实端到端实测（1 家）**：**阿里云百炼 / 通义千问 (`qwen-plus`)**，4/4 案例全部通过，实测 JSON 存档于 [`docs/benchmark_results.json`](docs/benchmark_results.json)。
-   - **已适配协议接口、待配置 Key/本地模型验证（11 家）**：OpenAI、Anthropic、Google Gemini、DeepSeek、智谱 GLM、月之暗面 Kimi、字节豆包、百度千帆、MiniMax、SiliconFlow、Ollama（详见 [`docs/MULTI_MODEL_REPORT.md`](docs/MULTI_MODEL_REPORT.md)）。
+   - **已通过真实端到端 4/4 实测（4 家）**：**阿里云百炼 (`qwen-plus`)**、**DeepSeek (`deepseek-chat`)**、**月之暗面 Kimi (`kimi-k3`)**、**字节豆包 (`doubao-seed-2-1-pro-260915`)**，原始实测 JSON 存档于 [`docs/benchmark_results.json`](docs/benchmark_results.json)。
+   - **已适配协议接口、待配置 Key/错峰验证（8 家）**：智谱 GLM、Google Gemini、OpenAI、Anthropic、百度千帆、MiniMax、SiliconFlow、Ollama（详见 [`docs/MULTI_MODEL_REPORT.md`](docs/MULTI_MODEL_REPORT.md)）。
 
 ---
 

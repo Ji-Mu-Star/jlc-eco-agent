@@ -132,7 +132,7 @@ PROVIDER_REGISTRY: Dict[str, ProviderSpec] = {
         vendor_label="Moonshot AI (月之暗面 Kimi)",
         protocol="openai_compat",
         base_url="https://api.moonshot.cn/v1/chat/completions",
-        default_model="moonshot-v1-32k",
+        default_model="kimi-k3",
         env_key="MOONSHOT_API_KEY",
     ),
     "doubao": ProviderSpec(
@@ -140,7 +140,7 @@ PROVIDER_REGISTRY: Dict[str, ProviderSpec] = {
         vendor_label="ByteDance Volcengine (字节豆包)",
         protocol="openai_compat",
         base_url="https://ark.cn-beijing.volces.com/api/v3/chat/completions",
-        default_model="doubao-1-5-pro-32k-250115",
+        default_model="doubao-seed-2-1-pro-260915",
         env_key="ARK_API_KEY",
     ),
     "qianfan": ProviderSpec(
@@ -219,7 +219,7 @@ def call_llm_json(
     model_override: Optional[str] = None,
     api_key_override: Optional[str] = None,
     base_url_override: Optional[str] = None,
-    timeout_sec: int = 90,
+    timeout_sec: int = 180,
     max_retries: int = 2,
 ) -> Tuple[Dict[str, Any], LlmCallMetadata]:
     """
@@ -308,9 +308,10 @@ def _dispatch_http_request(
     if protocol == "openai_compat":
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
+        temp_val = 1.0 if ("moonshot.cn" in base_url and "k3" in model.lower()) else 0.1
         body: Dict[str, Any] = {
             "model": model,
-            "temperature": 0.1,
+            "temperature": temp_val,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},

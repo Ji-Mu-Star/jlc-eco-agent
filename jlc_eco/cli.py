@@ -242,6 +242,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
         for idx_case, (folder, prompt, expect_apply_ok) in enumerate(benchmark_cases):
             if idx_case > 0 and prov != "deterministic" and getattr(args, "delay", 0.0) > 0:
                 time.sleep(float(args.delay))
+            print(f"[benchmark] {prov} ({effective_model}) -> {folder} ...", file=sys.stderr, flush=True)
             c_dir = examples_root / folder
             try:
                 proj = load_eprj3_project(c_dir)
@@ -285,6 +286,12 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                     )
 
                 vendor_passed = vendor_passed and case_pass
+                print(
+                    f"[benchmark]   => {'PASS' if case_pass else 'FAIL'} "
+                    f"(score {res.before_audit.health_score}->{res.after_audit.health_score}, {res.provider_meta.latency_ms}ms)",
+                    file=sys.stderr,
+                    flush=True,
+                )
                 case_outcomes.append(
                     {
                         "case": folder,
