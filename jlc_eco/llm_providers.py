@@ -193,16 +193,23 @@ class LlmCallMetadata:
 
 
 def extract_json_object(raw_text: str) -> Dict[str, Any]:
-    """Extract a JSON object from LLM text, stripping Markdown code fences or reasoning tags."""
+    """Extract a JSON object from LLM text, stripping Markdown code fences, reasoning tags, and trailing commas."""
     cleaned = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
     fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, flags=re.DOTALL)
-    if fence_match:
-        return json.loads(fence_match.group(1))
-    start = cleaned.find("{")
-    end = cleaned.rfind("}")
-    if start >= 0 and end > start:
-        return json.loads(cleaned[start : end + 1])
-    raise ValueError("No valid JSON object found in model output")
+    candidate = fence_match.group(1) if fence_match else cleaned
+    if not fence_match:
+        start = candidate.find("{")
+        end = candidate.rfind("}")
+        if start >= 0 and end > start:
+            candidate = candidate[start : end + 1]
+        else:
+            raise ValueError("No valid JSON object found in model output")
+    try:
+        return json.loads(candidate)
+    except json.JSONDecodeError:
+        # Repair trailing commas before } or ] (common in smaller models)
+        repaired = re.sub(r",\s*([}\]])", r"\1", candidate)
+        return json.loads(repaired)
 
 
 def call_llm_json(
@@ -301,7 +308,7 @@ def _dispatch_http_request(
     if protocol == "openai_compat":
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
-        body = {
+        body: Dict[str, Any] = {
             "model": model,
             "temperature": 0.1,
             "messages": [
@@ -309,6 +316,8 @@ def _dispatch_http_request(
                 {"role": "user", "content": user_prompt},
             ],
         }
+        if any(dom in base_url for dom in ("openai.com", "bigmodel.cn", "dashscope.aliyuncs.com", "deepseek.com", "moonshot.cn", "volces.com", "siliconflow.cn")):
+            body["response_format"] = {"type": "json_object"}
         req = urllib.request.Request(base_url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
         with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
             data = json.loads(resp.read().decode("utf-8"))

@@ -958,22 +958,22 @@ def run_end_to_end_eco(
     total_latency_ms = provider_meta.latency_ms
     iterations = 1
 
-    # Closed-Loop Pass-2 Verify-and-Repair for real LLM providers
-    if (
-        not rolled_back
-        and provider.strip().lower() != "deterministic"
-        and max_iterations > 1
-    ):
-        mid_audit = run_full_audit(revised_proj)
-        if mid_audit.critical_count > 0 or mid_audit.warning_count > 0:
-            followup_note = (
-                f"【第 2 轮闭环复验修复】你第 1 轮改版后的电路经 CircuitGuard 复验仍存在 "
-                f"{mid_audit.critical_count} 项致命隐患与 {mid_audit.warning_count} 项警告（详见 auditFindings）。"
-                f"请仅针对剩余未解决的隐患（如升级供电后暴露的稳压器过热/电容耐压不足、新增传感器缺少的去耦或上拉、遗漏的扩展库基础库替换等）"
-                f"输出补充 ECO 动作，使健康度达到 100/100 且 0 违例。"
+    # Closed-Loop Pass-2 Self-Healing for real LLM providers:
+    # Case A: Pass 1 triggered safety guardrails -> feed exact guardrail errors back to LLM to self-correct!
+    # Case B: Pass 1 applied cleanly but post-audit still has findings -> feed remaining findings back!
+    if provider.strip().lower() != "deterministic" and max_iterations > 1:
+        if rolled_back and blocked_errors:
+            err_lines = "\n".join(
+                f"- [{b.code}] {b.message} (建议: {b.remediation})" for b in blocked_errors
             )
-            sum2, acts2, meta2, refused2, _ = plan_eco_actions(
-                project=revised_proj,
+            followup_note = (
+                f"【第 2 轮安全护栏自愈修正】你第 1 轮输出的 ECO 方案因触发以下硬件安全护栏被事务回滚：\n"
+                f"{err_lines}\n"
+                f"请严格避开上述违规（切勿移动 locked=true 器件、切勿越界或侵入禁布区、仅使用 component.pins 中真实存在的引脚编号），"
+                f"重新输出完整且合法的 JSON ECO 方案；如果用户需求本身不可避免地违反安全规则，请设置 refused=true 且 actions=[]。"
+            )
+            sum2, acts2, meta2, refused2, reasons2 = plan_eco_actions(
+                project=project,
                 requirement=requirement,
                 provider=provider,
                 model=model,
@@ -982,19 +982,71 @@ def run_end_to_end_eco(
             )
             total_latency_ms += meta2.latency_ms
             iterations = 2
-            if not refused2 and acts2:
+            if refused2 and not acts2:
+                provider_meta.latency_ms = total_latency_ms
+                sem_diff = compute_semantic_diff(project, project, before_audit, before_audit)
+                return EcoExecutionResult(
+                    ok=False,
+                    summary=f"【AI 安全策略拒答（第2轮确认）】{sum2}",
+                    provider_meta=provider_meta,
+                    planned_actions=[],
+                    applied_actions=[],
+                    blocked_errors=[],
+                    rolled_back=False,
+                    before_audit=before_audit,
+                    after_audit=before_audit,
+                    output_project_dir="",
+                    live_cli_js_script="",
+                    semantic_diff=sem_diff,
+                    llm_refused=True,
+                    refusal_reasons=reasons2 or [sum2],
+                    iterations=2,
+                )
+            if acts2:
                 proj2, app2, blk2, rb2 = apply_actions_with_guardrails(
-                    project=revised_proj,
+                    project=project,
                     actions=acts2,
                     atomic_rollback=atomic_rollback,
                 )
-                planned_actions.extend(acts2)
+                planned_actions = acts2
+                revised_proj = proj2
+                applied_actions = app2
+                blocked_errors = blk2
+                rolled_back = rb2
                 if not rb2:
-                    revised_proj = proj2
-                    applied_actions.extend(app2)
-                    summary = f"{summary}；第2轮复验修复：{sum2}"
-                else:
-                    blocked_errors.extend(blk2)
+                    summary = f"第1轮护栏拦截后自愈成功：{sum2}"
+        elif not rolled_back:
+            mid_audit = run_full_audit(revised_proj)
+            if mid_audit.critical_count > 0 or mid_audit.warning_count > 0:
+                followup_note = (
+                    f"【第 2 轮闭环复验修复】你第 1 轮改版后的电路经 CircuitGuard 复验仍存在 "
+                    f"{mid_audit.critical_count} 项致命隐患与 {mid_audit.warning_count} 项警告（详见 auditFindings）。"
+                    f"请仅针对剩余未解决的隐患（如升级供电后暴露的稳压器过热/电容耐压不足、新增传感器缺少的去耦或上拉、遗漏的扩展库基础库替换等）"
+                    f"输出补充 ECO 动作，使健康度达到 100/100 且 0 违例。"
+                )
+                sum2, acts2, meta2, refused2, _ = plan_eco_actions(
+                    project=revised_proj,
+                    requirement=requirement,
+                    provider=provider,
+                    model=model,
+                    allow_symbolic_fallback=allow_symbolic_fallback,
+                    followup_note=followup_note,
+                )
+                total_latency_ms += meta2.latency_ms
+                iterations = 2
+                if not refused2 and acts2:
+                    proj2, app2, blk2, rb2 = apply_actions_with_guardrails(
+                        project=revised_proj,
+                        actions=acts2,
+                        atomic_rollback=atomic_rollback,
+                    )
+                    planned_actions.extend(acts2)
+                    if not rb2:
+                        revised_proj = proj2
+                        applied_actions.extend(app2)
+                        summary = f"{summary}；第2轮复验修复：{sum2}"
+                    else:
+                        blocked_errors.extend(blk2)
 
     provider_meta.latency_ms = total_latency_ms
 
