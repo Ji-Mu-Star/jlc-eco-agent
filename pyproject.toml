@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jlc-eco-agent"
-version = "0.3.0"
+version = "0.4.0"
 description = "AI-Driven Electrical Margin Audit, JLCPCB SMT Cost/DFM Optimization & Automated ECO Agent for EasyEDA Pro (.eprj3 & CLI/MCP)"
 readme = "README.md"
 license = {text = "MIT"}

@@ -61,7 +61,7 @@ cd jlc-eco-agent
 # 1. 检查嘉立创EDA CLI 版本、窗口会话、Ollama 真实端口探活及各厂商环境变量状态
 .\jlc-eco.cmd doctor
 
-# 2. 运行全部 8 组自动化验收测试（含 test_08 官方 format validate 零错误门禁）
+# 2. 运行全部 9 组自动化验收测试（含 test_08 官方 format validate 零错误门禁与 test_09 零侧车外部工程测试）
 python tests/test_acceptance_suite.py
 ```
 *(macOS / Linux 可使用 `./jlc-eco` 或 `python3 -m jlc_eco` 执行相同命令。)*
@@ -110,13 +110,19 @@ python tests/test_acceptance_suite.py
 
 ---
 
-## 五、 可视化工作台、MCP Server 与多模型适配现状
+## 五、 可视化工作台实拍效果、MCP Server 与多模型适配现状
 
-1. **本地双画布 SVG 可视化工作台**：
-   ```powershell
-   .\jlc-eco.cmd serve --port 8768
-   ```
-   浏览器访问 `http://127.0.0.1:8768`，支持直观查看改版前后 PCB 布局对比、锁定器件金锁标识、禁布区、SMT 换料费节省与安全护栏拦截反馈。
+### 1. 本地双画布 SVG 可视化工作台 (`Web Studio`)
+```powershell
+.\jlc-eco.cmd serve --port 8768
+```
+浏览器访问 `http://127.0.0.1:8768`，支持直观对比改版前后 PCB 2D 矢量拓扑（锁定器件、射频禁布区、走线与新增器件）、健康度跃升、SMT 换料费节省与安全护栏拦截反馈，并内置 **「🖥️ 在嘉立创EDA中打开」** 一键联动按钮：
+
+| 案例 1：阿里云百炼 `qwen-plus` 两轮闭环 (`40 → 100`) | 案例 2：STM32 SMT 基础库降本 (`68 → 100`，省 `¥160`) |
+| :---: | :---: |
+| ![Web Studio 案例1 qwen-plus 实拍](docs/assets/web_studio_case1_qwen.png) | ![Web Studio 案例2 SMT降本 实拍](docs/assets/web_studio_case2_eco.png) |
+
+*(左上/右上状态栏实测识别本地 `嘉立创EDA v4.1.128` 实时 CLI 桥接就绪；`v0.4.0` 已扩充至 62 颗嘉立创高频基础库料号并支持零侧车外部 `.eprj3` 自动语义推断。)*
 2. **标准 MCP JSON-RPC 2.0 Server**：
    ```json
    {
