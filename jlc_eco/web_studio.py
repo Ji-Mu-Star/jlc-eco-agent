@@ -174,17 +174,17 @@ async function initStudio() {
   });
 
   if (EXAMPLES.length > 0) {
-    onSelectCase();
-    await loadAndAudit();
+    await onSelectCase();
   }
 }
 
-function onSelectCase() {
+async function onSelectCase() {
   const idx = document.getElementById('caseSelect').value;
   const ex = EXAMPLES[idx];
   if (!ex) return;
   document.getElementById('projectPath').value = ex.path;
   document.getElementById('ecoReq').value = ex.default_prompt;
+  await loadAndAudit();
 }
 
 function setPreset(txt) {
@@ -306,6 +306,7 @@ async function executeEco() {
   document.getElementById('kpiLocked').textContent = r.rolled_back ? '🛡️ 已回滚保护' : '100% 零偏移';
   renderPcbSvg('svgBefore', data.before_project);
   renderPcbSvg('svgAfter', data.after_project);
+  document.getElementById('beforeMeta').textContent = `${data.before_project.components.length} 器件`;
   document.getElementById('afterMeta').textContent = r.rolled_back ? '🛡️ 护栏拦截回滚' : `${data.after_project.components.length} 器件 (健康度 ${aft.health_score})`;
   renderFindings(aft, r.blocked_errors);
   document.getElementById('diffReport').textContent = data.markdown_report;

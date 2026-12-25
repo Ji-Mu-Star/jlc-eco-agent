@@ -337,6 +337,72 @@ class JlcEcoAcceptanceTestSuite(unittest.TestCase):
         rep = run_full_audit(proj)
         self.assertGreaterEqual(rep.critical_count, 2)  # Still catches Type-C CC1/CC2 bugs with zero sidecar!
 
+    def test_10_led_xtal_rules_and_web_studio_fix(self) -> None:
+        """[验收项 T10] 新增 LED 限流电阻(ELEC-LED-011)、晶振负载电容(ELEC-XTAL-012)规则与 Web Studio 刷新修复"""
+        from jlc_eco.models import Eprj3Project, PinSpec, PowerRail, SchematicComponent
+        from jlc_eco.web_studio import STUDIO_HTML
+
+        # Unprotected LED directly between +3V3 and GND + crystal missing load caps
+        bad_proj = Eprj3Project(
+            project_name="LED_XTAL_Test",
+            power_rails=[PowerRail(net="+3V3", voltage_v=3.3, max_current_ma=200.0)],
+            components=[
+                SchematicComponent(
+                    id="c_led", designator="LED1", value="LED-Red", footprint="LED0603",
+                    lcsc="C2286", category="LED",
+                    pins=[PinSpec("1", "A", "+3V3", "PASSIVE"), PinSpec("2", "K", "GND", "PASSIVE")],
+                ),
+                SchematicComponent(
+                    id="c_xtal", designator="Y1", value="8MHz", footprint="SMD-3225",
+                    category="CRYSTAL",
+                    pins=[PinSpec("1", "XIN", "OSC_IN", "PASSIVE"), PinSpec("2", "XOUT", "OSC_OUT", "PASSIVE")],
+                ),
+            ],
+        )
+        bad_rules = {f.rule_id for f in run_full_audit(bad_proj).findings}
+        self.assertIn("ELEC-LED-011", bad_rules)
+        self.assertIn("ELEC-XTAL-012", bad_rules)
+
+        # Protected LED (series resistor) + matched crystal load caps -> rules clear
+        good_proj = Eprj3Project(
+            project_name="LED_XTAL_Good",
+            power_rails=[PowerRail(net="+3V3", voltage_v=3.3, max_current_ma=200.0)],
+            components=[
+                SchematicComponent(
+                    id="c_r", designator="R1", value="1k", footprint="R0603",
+                    lcsc="C21190", category="R",
+                    pins=[PinSpec("1", "1", "+3V3", "PASSIVE"), PinSpec("2", "2", "LED_A", "PASSIVE")],
+                ),
+                SchematicComponent(
+                    id="c_led", designator="LED1", value="LED-Red", footprint="LED0603",
+                    lcsc="C2286", category="LED",
+                    pins=[PinSpec("1", "A", "LED_A", "PASSIVE"), PinSpec("2", "K", "GND", "PASSIVE")],
+                ),
+                SchematicComponent(
+                    id="c_xtal", designator="Y1", value="8MHz", footprint="SMD-3225",
+                    category="CRYSTAL",
+                    pins=[PinSpec("1", "XIN", "OSC_IN", "PASSIVE"), PinSpec("2", "XOUT", "OSC_OUT", "PASSIVE")],
+                ),
+                SchematicComponent(
+                    id="c_cl1", designator="C1", value="22pF", footprint="C0603",
+                    lcsc="C1653", category="C",
+                    pins=[PinSpec("1", "1", "OSC_IN", "PASSIVE"), PinSpec("2", "2", "GND", "PASSIVE")],
+                ),
+                SchematicComponent(
+                    id="c_cl2", designator="C2", value="22pF", footprint="C0603",
+                    lcsc="C1653", category="C",
+                    pins=[PinSpec("1", "1", "OSC_OUT", "PASSIVE"), PinSpec("2", "2", "GND", "PASSIVE")],
+                ),
+            ],
+        )
+        good_rules = {f.rule_id for f in run_full_audit(good_proj).findings}
+        self.assertNotIn("ELEC-LED-011", good_rules)
+        self.assertNotIn("ELEC-XTAL-012", good_rules)
+
+        # Verify Web Studio keeps beforeMeta in sync on case switch and ECO execution
+        self.assertIn("data.before_project.components.length", STUDIO_HTML)
+        self.assertIn("async function onSelectCase()", STUDIO_HTML)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

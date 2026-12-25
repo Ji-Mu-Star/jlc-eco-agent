@@ -580,6 +580,68 @@ def run_full_audit(project: Eprj3Project) -> AuditReport:
             )
         )
 
+    # 10. LED Current-Limiting Resistor Check (ELEC-LED-011)
+    for comp in project.components:
+        if comp.category.upper() != "LED" and not comp.designator.upper().startswith("LED"):
+            continue
+        led_nets = {p.net.strip().upper() for p in comp.pins if p.net.strip()}
+        has_rail = any(n in rail_voltages and not _is_ground_net(n) for n in led_nets)
+        has_gnd = any(_is_ground_net(n) for n in led_nets)
+        if has_rail and has_gnd:
+            findings.append(
+                AuditFinding(
+                    rule_id="ELEC-LED-011",
+                    severity="CRITICAL",
+                    category="ELECTRICAL_MARGIN",
+                    title=f"发光二极管 {comp.designator} 直连电源与地（缺少限流电阻烧毁风险）",
+                    description=(
+                        f"{comp.designator} 两端直接跨越正电源轨与 GND，未串联限流电阻，"
+                        f"通电后电流失控会瞬间烧毁 LED 或拉垮电源轨。"
+                    ),
+                    affected_items=[comp.designator],
+                    metric_value="Direct Rail-to-GND",
+                    threshold_limit="Series 220Ω ~ 1kΩ Resistor",
+                    suggested_fix=f"在 {comp.designator} 回路中串联嘉立创基础库 1kΩ (C21190) 或 330Ω (C23138) 限流电阻。",
+                )
+            )
+
+    # 11. Passive Crystal Load Capacitor Check (ELEC-XTAL-012)
+    caps = [c for c in project.components if c.category.upper() == "C"]
+    for comp in project.components:
+        if comp.category.upper() != "CRYSTAL":
+            continue
+        sig_nets = [
+            p.net.strip()
+            for p in comp.pins
+            if p.net.strip() and not _is_ground_net(p.net)
+        ]
+        missing_nets: List[str] = []
+        for snet in sig_nets:
+            has_load_cap = any(
+                snet in [cp.net.strip() for cp in c.pins]
+                and any(_is_ground_net(cp.net) for cp in c.pins)
+                for c in caps
+            )
+            if not has_load_cap:
+                missing_nets.append(snet)
+        if missing_nets:
+            findings.append(
+                AuditFinding(
+                    rule_id="ELEC-XTAL-012",
+                    severity="WARNING",
+                    category="ELECTRICAL_MARGIN",
+                    title=f"无源晶振 {comp.designator} 引脚网络缺少对地负载匹配电容",
+                    description=(
+                        f"晶振 {comp.designator} 的网络 {', '.join(missing_nets)} 未检测到对地匹配电容（通常 12~22pF），"
+                        f"可能导致不起振或主频严重偏离。"
+                    ),
+                    affected_items=[comp.designator] + missing_nets,
+                    metric_value=f"Missing load cap on {len(missing_nets)} pin(s)",
+                    threshold_limit="Matched pF C0G cap to GND per pin",
+                    suggested_fix="为晶振两侧各配置一颗 22pF/50V C0G 基础库电容 (C1653 / C1555) 下拉至 GND。",
+                )
+            )
+
     # Calculate weighted health score (0 - 100)
     crit_cnt = sum(1 for f in findings if f.severity == "CRITICAL")
     warn_cnt = sum(1 for f in findings if f.severity == "WARNING")
